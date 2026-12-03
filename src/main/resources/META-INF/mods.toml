@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "GPL-3.0"
+
+[[mods]]
+modId = "switchboard"
+version = "${version}"
+displayName = "Switchboard"
+authors = "AetherianArtificer"
+description = '''Unified configuration screen for mods of the ArtiCraft ecosystem and any others'''
+
+[[dependencies.switchboard]]
+modId = "forge"
+mandatory = true
+versionRange = "[47.3,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.switchboard]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"

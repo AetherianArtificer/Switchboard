@@ -1,0 +1,91 @@
+package com.aetherianartificer.switchboard.client;
+
+import com.aetherianartificer.switchboard.api.v1.Stage;
+import com.aetherianartificer.switchboard.core.Draft;
+import com.aetherianartificer.switchboard.core.Flow;
+import com.aetherianartificer.switchboard.core.Hooks;
+import com.aetherianartificer.switchboard.core.Registrations;
+import com.aetherianartificer.switchboard.core.Session;
+import com.aetherianartificer.switchboard.core.SettingRegistry;
+import com.aetherianartificer.switchboard.core.StageOrder;
+import com.aetherianartificer.switchboard.core.ValueStore;
+import com.aetherianartificer.switchboard.core.Wire;
+import com.aetherianartificer.switchboard.net.RequestC2S;
+import com.aetherianartificer.switchboard.net.SwitchboardNet;
+import net.minecraft.client.Minecraft;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** What the client does with Switchboard's packets, and when a first-run wizard may take the screen. */
+public final class ClientHandlers {
+    private ClientHandlers() {}
+
+    private static SettingRegistry registry;
+    private static Session pending;
+
+    public static void init() {
+        Hooks.setClientRequest(stageId -> {
+            if (Minecraft.getInstance().getConnection() == null) return;
+            SwitchboardNet.toServer(new RequestC2S(stageId == null ? "" : stageId));
+        });
+    }
+
+    /** Every stage this client knows, ordered as the server would without a modpack file; enough to read values. */
+    private static SettingRegistry registry() {
+        if (registry == null) registry = SettingRegistry.build(StageOrder.sort(Registrations.freeze()).order()).registry();
+        return registry;
+    }
+
+    public static void onSync(String json) {
+        // In singleplayer the server already filled the same store, in this same game.
+        if (Minecraft.getInstance().getSingleplayerServer() != null) return;
+        ValueStore.apply(registry(), Wire.decodeValues(json));
+    }
+
+    public static void onOpen(String json) {
+        Wire.Open open = Wire.decodeOpen(json);
+        Map<String, Stage> known = new HashMap<>();
+        for (Stage stage : Registrations.freeze()) known.put(stage.id(), stage);
+        List<Stage> ordered = new ArrayList<>();
+        for (String id : open.order()) {
+            Stage stage = known.get(id);
+            if (stage != null) ordered.add(stage);
+        }
+        List<Flow.Step> steps = Flow.of(ordered, open.only());
+        if (steps.isEmpty()) return;
+        SettingRegistry reg = SettingRegistry.build(ordered).registry();
+        Draft draft = new Draft(reg, open.world(), open.pack(), open.locked());
+        draft.setFoundChoices(open.choices());
+        Session session = new Session(steps, draft, open.firstRun(), open.openAt());
+        if (open.firstRun()) {
+            // Wait for the world to be on screen, and for any other first-join screen to close.
+            pending = session;
+            tick();
+        } else {
+            Minecraft.getInstance().setScreen(new WizardScreen(session));
+        }
+    }
+
+    public static void tick() {
+        DemoShots.clientTick();
+        if (pending == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) {
+            if (mc.getConnection() == null) pending = null;
+            return;
+        }
+        // Wait for any other first-join screen to close, unless a mod lets the wizard go on top of it.
+        if (mc.screen != null && !Hooks.mayOpenOver(mc.screen)) return;
+        Session session = pending;
+        pending = null;
+        mc.setScreen(new WizardScreen(session).returnTo(mc.screen));
+    }
+
+    public static void loggedOut() {
+        pending = null;
+        if (Minecraft.getInstance().getSingleplayerServer() == null) ValueStore.clear();
+    }
+}

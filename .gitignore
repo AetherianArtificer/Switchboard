@@ -1,0 +1,13 @@
+.gradle*/
+.cache/
+build/
+run/
+versions/*/build/
+versions/*/logs/
+versions/*/run/
+.idea/
+*.iml
+.vscode/
+bin/
+libs/*.jar
+.build-*.log

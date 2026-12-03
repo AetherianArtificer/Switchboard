@@ -1,0 +1,99 @@
+package com.aetherianartificer.switchboard.api.v1;
+
+import java.util.Objects;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
+
+/**
+ * A world setting, named {@code namespace:path}. A mod's own settings use its stage id as the namespace
+ * ({@code townstead:needs.hunger}); settings that several mods read live under {@code shared:}
+ * ({@code shared:gore}). Keys are equal when their ids are.
+ *
+ * <p>The fallback is what the setting reads when neither the world nor the modpack sets it. It can come
+ * from the mod's own config file, so a TOML keeps working as the base layer.</p>
+ */
+public final class SettingKey<T> {
+    public static final String SHARED = "shared";
+
+    private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]+");
+    private static final Pattern PATH = Pattern.compile("[a-z0-9_./-]+");
+
+    private final String id;
+    private final String namespace;
+    private final String path;
+    private final SettingType<T> type;
+    private final Supplier<T> fallback;
+
+    private SettingKey(String id, SettingType<T> type, Supplier<T> fallback) {
+        int colon = id.indexOf(':');
+        if (colon <= 0 || colon == id.length() - 1) throw new IllegalArgumentException("setting id must be namespace:path, got " + id);
+        this.namespace = id.substring(0, colon);
+        this.path = id.substring(colon + 1);
+        if (!NAMESPACE.matcher(namespace).matches() || !PATH.matcher(path).matches()) {
+            throw new IllegalArgumentException("setting id uses characters outside [a-z0-9_.-/]: " + id);
+        }
+        this.id = id;
+        this.type = Objects.requireNonNull(type, "type");
+        this.fallback = Objects.requireNonNull(fallback, "fallback");
+    }
+
+    /** A setting whose base value is fixed. */
+    public static <T> SettingKey<T> of(String id, SettingType<T> type, T defaultValue) {
+        requireAccepted(id, type, defaultValue);
+        return new SettingKey<>(id, type, () -> defaultValue);
+    }
+
+    /** A setting whose base value is read each time, typically from the mod's config file. */
+    public static <T> SettingKey<T> backedBy(String id, SettingType<T> type, Supplier<T> source) {
+        return new SettingKey<>(id, type, source);
+    }
+
+    /** A setting several mods read, {@code shared:<path>}. Every declaration must use an equal type. */
+    public static <T> SettingKey<T> shared(String path, SettingType<T> type, T defaultValue) {
+        return of(SHARED + ":" + path, type, defaultValue);
+    }
+
+    private static <T> void requireAccepted(String id, SettingType<T> type, T value) {
+        if (!type.accepts(value)) throw new IllegalArgumentException(id + ": default " + value + " is not a " + type.describe());
+    }
+
+    public String id() { return id; }
+    public String namespace() { return namespace; }
+    public String path() { return path; }
+    public SettingType<T> type() { return type; }
+    public boolean isShared() { return SHARED.equals(namespace); }
+
+    /**
+     * The translation key of this setting's name: {@code <namespace>.switchboard.<path>}, or
+     * {@code switchboard.shared.<path>} for a shared one. Its tooltip is the same key plus {@code .tooltip},
+     * and a choice's options are the key plus {@code .<option>}. A missing translation falls back to the path.
+     */
+    public String labelKey() {
+        return isShared() ? "switchboard.shared." + path : namespace + ".switchboard." + path;
+    }
+
+    /** The base value. A source that throws (a config not loaded yet) or answers nonsense gives null. */
+    public T fallback() {
+        try {
+            T value = fallback.get();
+            return value != null && type.accepts(value) ? value : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof SettingKey<?> other && other.id.equals(id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return id;
+    }
+}
