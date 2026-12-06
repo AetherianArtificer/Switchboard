@@ -33,6 +33,7 @@ public final class Stage {
     private final List<Page> pages;
     private final List<Page> tabs;
     private final Map<String, Map<SettingKey<?>, Object>> styles;
+    private final Runnable onSave;
 
     private Stage(Builder b) {
         this.id = b.id;
@@ -43,6 +44,7 @@ public final class Stage {
         this.descriptionKey = b.descriptionKey;
         this.icon = b.icon;
         this.topic = b.topic;
+        this.onSave = b.onSave;
         this.pages = List.copyOf(b.pages);
         List<Page> tabList = new ArrayList<>();
         for (Page page : pages) if (b.tabIds.contains(page.id())) tabList.add(page);
@@ -62,10 +64,8 @@ public final class Stage {
     }
 
     private static void collect(Element element, Map<String, SettingKey<?>> keys) {
-        if (element instanceof Element.Toggle t) keys.putIfAbsent(t.key().id(), t.key());
-        else if (element instanceof Element.Cycle c) keys.putIfAbsent(c.key().id(), c.key());
-        else if (element instanceof Element.Slider s) keys.putIfAbsent(s.key().id(), s.key());
-        else if (element instanceof Element.Field f) keys.putIfAbsent(f.key().id(), f.key());
+        SettingKey<?> one = Element.settingOf(element);
+        if (one != null) keys.putIfAbsent(one.id(), one);
         else if (element instanceof Element.Dial d) {
             for (Element.Level level : d.levels()) for (SettingKey<?> key : level.values().keySet()) keys.putIfAbsent(key.id(), key);
         }
@@ -95,6 +95,9 @@ public final class Stage {
     /** This stage's values for each {@link PlayStyle} it supports. */
     public Map<String, Map<SettingKey<?>, Object>> styles() { return styles; }
 
+    /** Runs after a player's settings on this stage are saved; may be null. */
+    public Runnable onSave() { return onSave; }
+
     /** The page with this id, or null. */
     public Page page(String pageId) {
         for (Page page : pages) if (page.id().equals(pageId)) return page;
@@ -115,6 +118,7 @@ public final class Stage {
         private String descriptionKey;
         private String icon;
         private String topic;
+        private Runnable onSave;
         private final List<SettingKey<?>> settings = new ArrayList<>();
         private final List<Page> pages = new ArrayList<>();
         private final Set<String> tabIds = new LinkedHashSet<>();
@@ -161,6 +165,9 @@ public final class Stage {
             this.icon = texture;
             return this;
         }
+
+        /** For a player stage: runs once after any of its settings change, to save the mod's config file. */
+        public Builder onSave(Runnable save) { this.onSave = save; return this; }
 
         /** Settings that exist without a control on any page (commands and the modpack file still reach them). */
         public Builder settings(SettingKey<?>... keys) { Collections.addAll(settings, keys); return this; }

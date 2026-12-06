@@ -18,6 +18,7 @@ public final class Hooks {
     private static volatile BiPredicate<UUID, String> serverOpen = (player, stage) -> false;
     private static volatile Consumer<String> clientRequest = stage -> {};
     private static volatile Supplier<Optional<WorldSetup>> world = Optional::empty;
+    private static volatile java.util.function.BiFunction<String, Object, Object> playerScreen = (stage, parent) -> null;
     private static volatile Predicate<String> modLoaded = id -> false;
     private static final List<Consumer<WorldSetup>> WORLD_START = new CopyOnWriteArrayList<>();
     private static final List<Predicate<Object>> OPEN_OVER = new CopyOnWriteArrayList<>();
@@ -32,6 +33,14 @@ public final class Hooks {
 
     public static void setWorld(Supplier<Optional<WorldSetup>> supplier) {
         world = supplier;
+    }
+
+    public static void setPlayerScreen(java.util.function.BiFunction<String, Object, Object> opener) {
+        playerScreen = opener;
+    }
+
+    public static Object playerScreen(String stageId, Object parent) {
+        return playerScreen.apply(stageId, parent);
     }
 
     public static void setModLoaded(Predicate<String> test) {

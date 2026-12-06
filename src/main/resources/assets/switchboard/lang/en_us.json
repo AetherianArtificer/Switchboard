@@ -1,6 +1,9 @@
 {
   "switchboard.title": "World Setup",
   "switchboard.value": "%s: %s",
+  "switchboard.player.title": "My Settings",
+  "switchboard.pick.search": "Type to find",
+  "switchboard.pick.none": "Nothing matches.",
   "switchboard.step.welcome": "Welcome",
   "switchboard.step.review": "Review",
   "switchboard.step.of": "Step %s of %s",

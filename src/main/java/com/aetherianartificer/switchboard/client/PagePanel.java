@@ -32,6 +32,8 @@ final class PagePanel extends AbstractContainerEventHandler implements Renderabl
     private final List<AbstractWidget> children = new ArrayList<>();
     private int contentHeight;
     private double scroll;
+    /** Where on the thumb it was grabbed, while the scrollbar is being dragged; negative when not. */
+    private double grab = -1;
 
     private record Entry(List<AbstractWidget> widgets, List<Integer> xs, List<FormattedCharSequence> lines,
                          int linesY, int color, int y, int height) {}
@@ -86,6 +88,26 @@ final class PagePanel extends AbstractContainerEventHandler implements Renderabl
         add(List.of(), List.of(), List.of(), 0, 0, height);
     }
 
+    /** Gives keyboard focus back to the control with this id, after the page was rebuilt. */
+    boolean refocus(String id) {
+        for (AbstractWidget w : children) {
+            if (w instanceof Refocus r && r.focusId().equals(id)) {
+                setFocused(w);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Scrolls a control reached by keyboard into view. */
+    @Override
+    public void setFocused(GuiEventListener child) {
+        super.setFocused(child);
+        if (!(child instanceof AbstractWidget w) || net.minecraft.client.Minecraft.getInstance().mouseHandler.isLeftPressed()) return;
+        if (w.getY() < top) setScroll(scroll - (top - w.getY()));
+        else if (w.getY() + w.getHeight() > bottom && w.getHeight() <= bottom - top) setScroll(scroll + w.getY() + w.getHeight() - bottom);
+    }
+
     double scroll() {
         return scroll;
     }
@@ -126,9 +148,8 @@ final class PagePanel extends AbstractContainerEventHandler implements Renderabl
         g.disableScissor();
         if (maxScroll() > 0) {
             int x = left + width + SCROLLBAR;
-            int view = bottom - top;
-            int thumb = Math.max(32, view * view / contentHeight);
-            int thumbY = top + (int) ((view - thumb) * scroll / maxScroll());
+            int thumb = thumb();
+            int thumbY = thumbY();
             g.fill(x, top, x + SCROLLBAR, bottom, 0xFF000000);
             g.fill(x, thumbY, x + SCROLLBAR, thumbY + thumb, 0xFF808080);
             g.fill(x, thumbY, x + SCROLLBAR - 1, thumbY + thumb - 1, 0xFFC0C0C0);
@@ -145,9 +166,62 @@ final class PagePanel extends AbstractContainerEventHandler implements Renderabl
         return mouseY >= top && mouseY < bottom && mouseX >= left - 4 && mouseX < left + width + 2 * SCROLLBAR + 4;
     }
 
+    private int thumb() {
+        int view = bottom - top;
+        return Math.min(view, Math.max(32, view * view / Math.max(1, contentHeight)));
+    }
+
+    private int thumbY() {
+        int max = maxScroll();
+        return top + (max == 0 ? 0 : (int) ((bottom - top - thumb()) * scroll / max));
+    }
+
+    private boolean onBar(double mouseX, double mouseY) {
+        int x = left + width + SCROLLBAR;
+        return maxScroll() > 0 && mouseY >= top && mouseY < bottom && mouseX >= x - 2 && mouseX < x + SCROLLBAR + 2;
+    }
+
+    /** Puts the thumb's grabbed point at {@code mouseY}. */
+    private void dragTo(double mouseY) {
+        int travel = bottom - top - thumb();
+        if (travel > 0) setScroll((mouseY - grab - top) * maxScroll() / travel);
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && onBar(mouseX, mouseY)) {
+            int ty = thumbY();
+            // On the thumb it holds where it was taken; on the track the thumb jumps there, centered.
+            grab = mouseY >= ty && mouseY < ty + thumb() ? mouseY - ty : thumb() / 2.0;
+            dragTo(mouseY);
+            return true;
+        }
         return isMouseOver(mouseX, mouseY) && super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (grab >= 0) {
+            dragTo(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (grab >= 0) {
+            grab = -1;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    /** The wheel anywhere in the page's band, beside the column too, scrolls it. */
+    boolean wheel(double mouseY, double amount) {
+        if (mouseY < top || mouseY >= bottom || maxScroll() == 0) return false;
+        setScroll(scroll - amount * 20);
+        return true;
     }
 
     //? if >=1.21 {

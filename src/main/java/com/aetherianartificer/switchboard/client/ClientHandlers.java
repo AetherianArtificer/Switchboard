@@ -4,6 +4,8 @@ import com.aetherianartificer.switchboard.api.v1.Stage;
 import com.aetherianartificer.switchboard.core.Draft;
 import com.aetherianartificer.switchboard.core.Flow;
 import com.aetherianartificer.switchboard.core.Hooks;
+import com.aetherianartificer.switchboard.core.PlayerSettings;
+import com.aetherianartificer.switchboard.core.PlayerStore;
 import com.aetherianartificer.switchboard.core.Registrations;
 import com.aetherianartificer.switchboard.core.Session;
 import com.aetherianartificer.switchboard.core.SettingRegistry;
@@ -12,7 +14,9 @@ import com.aetherianartificer.switchboard.core.ValueStore;
 import com.aetherianartificer.switchboard.core.Wire;
 import com.aetherianartificer.switchboard.net.RequestC2S;
 import com.aetherianartificer.switchboard.net.SwitchboardNet;
+import com.aetherianartificer.switchboard.server.SwitchboardServer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,6 +31,11 @@ public final class ClientHandlers {
     private static Session pending;
 
     public static void init() {
+        PlayerStore.load(SwitchboardServer.configDir().resolve("player.json"));
+        Hooks.setPlayerScreen((stageId, parent) -> {
+            Session session = PlayerSettings.open(stageId);
+            return session == null ? null : WizardScreen.forPlayer(session).returnTo((Screen) parent);
+        });
         Hooks.setClientRequest(stageId -> {
             if (Minecraft.getInstance().getConnection() == null) return;
             SwitchboardNet.toServer(new RequestC2S(stageId == null ? "" : stageId));

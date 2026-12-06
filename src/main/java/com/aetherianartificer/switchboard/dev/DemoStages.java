@@ -96,7 +96,7 @@ public final class DemoStages {
                 .build());
 
         Registrations.addStandIn(Stage.builder("merriment").icon("minecraft:textures/item/cake.png").rank(Ranks.FLAVOR).title("switchboard.demo.merriment")
-                .page(Page.of("main", "switchboard.demo.merriment", Element.cycle(FESTIVALS), Element.field(MOTTO)))
+                .page(Page.of("main", "switchboard.demo.merriment", Element.segmented(FESTIVALS), Element.field(MOTTO)))
                 .style(PlayStyle.OFF, Map.of(FESTIVALS, "none"))
                 .build());
 
@@ -114,7 +114,7 @@ public final class DemoStages {
                 .build());
 
         Registrations.addStandIn(Stage.builder("abouttime").icon("minecraft:textures/item/clock_00.png").rank(Ranks.TIME_AND_WORLD).title("switchboard.demo.abouttime")
-                .page(Page.of("main", "switchboard.demo.abouttime", Element.cycle(CALENDAR), Element.toggle(SEASONS), Element.slider(DAY_LENGTH), Element.slider(START_YEAR)))
+                .page(Page.of("main", "switchboard.demo.abouttime", Element.gallery(CALENDAR), Element.toggle(SEASONS), Element.slider(DAY_LENGTH), Element.slider(START_YEAR)))
                 .style(PlayStyle.OFF, Map.of(SEASONS, false))
                 .build());
     }

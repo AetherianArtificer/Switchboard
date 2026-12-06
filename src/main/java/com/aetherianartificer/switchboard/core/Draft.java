@@ -118,6 +118,11 @@ public final class Draft implements SettingView {
 
     /** Drops the world's own value, so the setting reads the modpack's or its fallback again. */
     public void reset(String id) {
+        SettingKey<?> key = registry.key(id);
+        if (key != null && key.isPlayer()) {
+            put(id, toJson(key, key.playerDefault()));
+            return;
+        }
         if (world.remove(id) != null) fireChanged();
     }
 

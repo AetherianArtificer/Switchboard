@@ -54,11 +54,7 @@ public final class Locate {
 
     private static boolean shows(Page page, String id) {
         for (Element e : page.elements()) {
-            SettingKey<?> key = null;
-            if (e instanceof Element.Toggle t) key = t.key();
-            else if (e instanceof Element.Cycle c) key = c.key();
-            else if (e instanceof Element.Slider s) key = s.key();
-            else if (e instanceof Element.Field f) key = f.key();
+            SettingKey<?> key = Element.settingOf(e);
             if (key != null && key.id().equals(id)) return true;
         }
         for (Element e : page.elements()) {

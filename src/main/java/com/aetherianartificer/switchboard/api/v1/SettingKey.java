@@ -1,6 +1,9 @@
 package com.aetherianartificer.switchboard.api.v1;
 
+import com.aetherianartificer.switchboard.core.PlayerStore;
+
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -23,8 +26,15 @@ public final class SettingKey<T> {
     private final String path;
     private final SettingType<T> type;
     private final Supplier<T> fallback;
+    /** Set for a player's own setting. */
+    private final T playerDefault;
+    private final Consumer<T> writer;
 
     private SettingKey(String id, SettingType<T> type, Supplier<T> fallback) {
+        this(id, type, fallback, null, null);
+    }
+
+    private SettingKey(String id, SettingType<T> type, Supplier<T> fallback, T playerDefault, Consumer<T> writer) {
         int colon = id.indexOf(':');
         if (colon <= 0 || colon == id.length() - 1) throw new IllegalArgumentException("setting id must be namespace:path, got " + id);
         this.namespace = id.substring(0, colon);
@@ -35,6 +45,39 @@ public final class SettingKey<T> {
         this.id = id;
         this.type = Objects.requireNonNull(type, "type");
         this.fallback = Objects.requireNonNull(fallback, "fallback");
+        this.playerDefault = playerDefault;
+        this.writer = writer;
+        if (writer != null && SHARED.equals(namespace)) throw new IllegalArgumentException(id + ": a player's setting can't be shared");
+    }
+
+    /**
+     * A player's own setting, such as how a window looks: kept on their computer, the same in every world, and
+     * theirs to change without being an operator. Switchboard keeps it in {@code config/switchboard/player.json}.
+     * It goes on a stage given to {@link Switchboard#registerPlayer}, and is read only on the client.
+     */
+    public static <T> SettingKey<T> player(String id, SettingType<T> type, T defaultValue) {
+        requireAccepted(id, type, defaultValue);
+        return new SettingKey<>(id, type, () -> PlayerStore.get(id, type), defaultValue, value -> PlayerStore.put(id, type.toJson(value)));
+    }
+
+    /**
+     * A player's own setting that lives in the mod's client config: {@code read} and {@code write} reach it. Save the
+     * file itself in {@link Stage.Builder#onSave}, once for all its settings.
+     */
+    public static <T> SettingKey<T> player(String id, SettingType<T> type, T defaultValue, Supplier<T> read, Consumer<T> write) {
+        requireAccepted(id, type, defaultValue);
+        return new SettingKey<>(id, type, read, defaultValue, Objects.requireNonNull(write, "write"));
+    }
+
+    /** Whether this is a player's own setting rather than the world's. */
+    public boolean isPlayer() { return writer != null; }
+
+    /** What a player's setting goes back to on Defaults; null for a world setting. */
+    public T playerDefault() { return playerDefault; }
+
+    /** Client side: changes a player's setting. Does nothing for a world setting or a value that does not fit. */
+    public void write(T value) {
+        if (writer != null && type.accepts(value)) writer.accept(value);
     }
 
     /** A setting whose base value is fixed. */
@@ -72,13 +115,13 @@ public final class SettingKey<T> {
         return isShared() ? "switchboard.shared." + path : namespace + ".switchboard." + path;
     }
 
-    /** The base value. A source that throws (a config not loaded yet) or answers nonsense gives null. */
+    /** The base value. A source that throws (a config not loaded yet) or answers nonsense gives null, or a player setting's default. */
     public T fallback() {
         try {
             T value = fallback.get();
-            return value != null && type.accepts(value) ? value : null;
+            return value != null && type.accepts(value) ? value : playerDefault;
         } catch (RuntimeException e) {
-            return null;
+            return playerDefault;
         }
     }
 

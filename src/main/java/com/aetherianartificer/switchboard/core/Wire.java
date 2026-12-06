@@ -61,6 +61,7 @@ public final class Wire {
                     one.addProperty("id", option.id());
                     if (option.nameKey() != null) one.addProperty("key", option.nameKey());
                     one.addProperty("name", option.name());
+                    if (option.image() != null) one.addProperty("image", option.image());
                     list.add(one);
                 }
                 choices.add(id, list);
@@ -88,7 +89,8 @@ public final class Wire {
                 JsonObject one = x.getAsJsonObject();
                 String id = string(one, "id");
                 if (id == null || id.isBlank()) continue;
-                options.add(com.aetherianartificer.switchboard.api.v1.Choices.Option.of(id, string(one, "key"), string(one, "name")));
+                options.add(com.aetherianartificer.switchboard.api.v1.Choices.Option.of(id, string(one, "key"), string(one, "name"))
+                        .withImage(string(one, "image")));
             }
             out.put(entry.getKey(), options);
         }

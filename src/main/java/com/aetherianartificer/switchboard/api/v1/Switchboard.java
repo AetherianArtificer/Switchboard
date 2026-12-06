@@ -1,6 +1,7 @@
 package com.aetherianartificer.switchboard.api.v1;
 
 import com.aetherianartificer.switchboard.core.Hooks;
+import com.aetherianartificer.switchboard.core.PlayerSettings;
 import com.aetherianartificer.switchboard.core.Registrations;
 import com.aetherianartificer.switchboard.core.ValueStore;
 
@@ -31,7 +32,30 @@ public final class Switchboard {
 
     /** Adds a stage. Call it during mod construction; stages registered after the first world starts are ignored. */
     public static void register(Stage stage) {
+        for (SettingKey<?> key : stage.settings()) {
+            if (key.isPlayer()) throw new IllegalArgumentException(key + " is a player's setting; it goes on a stage given to registerPlayer");
+        }
         Registrations.add(stage);
+    }
+
+    /**
+     * Client side: adds a stage of players' own settings ({@link SettingKey#player}), shown on its own screen that
+     * anyone can open, in a world or not. One per mod; it can share its id with the mod's world stage.
+     */
+    public static void registerPlayer(Stage stage) {
+        for (SettingKey<?> key : stage.settings()) {
+            if (!key.isPlayer()) throw new IllegalArgumentException(key + " is a world setting; it goes on a stage given to register");
+        }
+        PlayerSettings.register(stage);
+    }
+
+    /**
+     * Client side: the players' settings screen at the given stage (or the first, when null), as a
+     * {@code net.minecraft.client.gui.screens.Screen} for a mod's config button. Closing it goes back to
+     * {@code parent}, a Screen or null. Null when no such stage is registered.
+     */
+    public static Object playerScreen(String stageId, Object parent) {
+        return Hooks.playerScreen(stageId, parent);
     }
 
     /** The value in effect: modpack lock, then the world's own choice, then the modpack default, then the key's fallback. */

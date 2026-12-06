@@ -80,11 +80,18 @@ public class WizardScreen extends MenuBackgroundScreen {
     private static final int HINT = 0xA0A0A0;
     private static final int STEP_LINE = 46;
 
+    /** Over this many options a cycle draws as a dropdown. */
+    private static final int MANY_OPTIONS = 8;
+    private static final int PREVIEW_GAP = 6;
+
+    private final boolean player;
     private final Session session;
     private final Draft draft;
     private final Map<String, Map<SettingKey<?>, Object>> styles;
-    private final TabManager tabManager = new TabManager(w -> {}, w -> {});
+    private TabManager tabManager = new TabManager(w -> {}, w -> {});
     private final List<PageTab> tabs = new ArrayList<>();
+    /** In tab order. A tab button alone does nothing when clicked; vanilla's tab bar, which these are not in, does it. */
+    private final List<TabButton> tabButtons = new ArrayList<>();
     private PagePanel panel;
     private RowList list;
     private Screen returnTo;
@@ -104,7 +111,17 @@ public class WizardScreen extends MenuBackgroundScreen {
     }
 
     WizardScreen(Session session) {
-        super(Component.translatable("switchboard.title"));
+        this(session, false);
+    }
+
+    /** The screen for players' own settings: the same pages, saved on this computer. */
+    static WizardScreen forPlayer(Session session) {
+        return new WizardScreen(session, true);
+    }
+
+    private WizardScreen(Session session, boolean player) {
+        super(Component.translatable(player ? "switchboard.player.title" : "switchboard.title"));
+        this.player = player;
         this.session = session;
         this.draft = session.draft();
         List<Stage> stages = new ArrayList<>();
@@ -191,6 +208,11 @@ public class WizardScreen extends MenuBackgroundScreen {
         return stage != null && stage.tabs().size() > 1;
     }
 
+    /** Whether the tab bar is on screen; a sub-page has none. */
+    private boolean onTabs() {
+        return ownTabs() && !session.onSubPage();
+    }
+
     private boolean many() {
         return session.steps().size() > 1;
     }
@@ -223,12 +245,18 @@ public class WizardScreen extends MenuBackgroundScreen {
             addRenderableWidget(search);
             findHits();
         }
-        if (session.onSubPage()) {
+        if (session.onSubPage() && !pictured(session.page())) {
             subPage(listScroll);
             return;
         }
-        int top = ownTabs() ? tabRow() + 16 : 44;
-        int bottom = height - 36 - (stepLine() ? 16 : 0);
+        int top = ownTabs() && !session.onSubPage() ? tabRow() + 16 : 44;
+        int bottom = height - 36 - (stepLine() && !session.onSubPage() ? 16 : 0);
+        Element.Preview pinned = pinned(session.page());
+        if (pinned != null) {
+            int h = Math.min(pinned.height(), Math.max(16, (bottom - top) * 45 / 100));
+            addRenderableWidget(new PreviewWidget(left(), top, column, h, pinned, draft));
+            top += h + PREVIEW_GAP;
+        }
         panel = new PagePanel(left(), column, top, bottom);
         Flow.Step step = session.step();
         switch (step.kind()) {
@@ -238,7 +266,40 @@ public class WizardScreen extends MenuBackgroundScreen {
         }
         addRenderableWidget(panel);
         panel.setScroll(panelScroll);
-        footer();
+        if (session.onSubPage()) pageFooter(session.page());
+        else footer();
+    }
+
+    /** A page with pictures needs rows taller than the settings list's, so it draws as a tab does. */
+    private static boolean pictured(Page page) {
+        return page.elements().stream().anyMatch(e -> e instanceof Element.Gallery || e instanceof Element.Preview);
+    }
+
+    /** The page's first preview, which stays above the page as it scrolls, or null. */
+    private Element.Preview pinned(Page page) {
+        if (page == null) return null;
+        for (Element e : page.elements()) if (e instanceof Element.Preview p && p.visible().test(draft)) return p;
+        return null;
+    }
+
+    @Override
+    protected void rebuildWidgets() {
+        // Rebuilding clears the focus; a control being changed by keyboard keeps it.
+        String focused = focusedId();
+        super.rebuildWidgets();
+        if (focused != null && panel != null && panel.refocus(focused)) setFocused(panel);
+    }
+
+    private boolean pickTab(int index) {
+        if (index < 0 || index == session.tab() || !session.selectTab(index)) return false;
+        rebuildWidgets();
+        return true;
+    }
+
+    private String focusedId() {
+        GuiEventListener focus = getFocused();
+        while (focus instanceof ContainerEventHandler c && c.getFocused() != null) focus = c.getFocused();
+        return focus instanceof Refocus r ? r.focusId() : null;
     }
 
     // ---- The mod's own tabs, the title, and the list of mods
@@ -246,6 +307,9 @@ public class WizardScreen extends MenuBackgroundScreen {
     /** Townstead's kind of tab bar, over the page only, each tab sized for its label. Returns its bottom. */
     private int tabRow() {
         tabs.clear();
+        // Tab buttons match the selected tab by identity, and these tabs are new ones.
+        tabManager = new TabManager(w -> {}, w -> {});
+        tabButtons.clear();
         List<Page> pages = session.step().stage().tabs();
         for (int i = 0; i < pages.size(); i++) tabs.add(new PageTab(i, Labels.of(pages.get(i).titleKey(), pages.get(i).id())));
         int w = Math.min(TAB_WIDTH, (contentW - 16) / tabs.size());
@@ -257,6 +321,7 @@ public class WizardScreen extends MenuBackgroundScreen {
             button.setX(at);
             button.setY(0);
             addRenderableWidget(button);
+            tabButtons.add(button);
         }
         tabManager.setCurrentTab(tabs.get(Math.min(session.tab(), tabs.size() - 1)), false);
         return 24;
@@ -360,7 +425,7 @@ public class WizardScreen extends MenuBackgroundScreen {
     private void tab(Stage stage) {
         Page page = session.page();
         if (page == null) return;
-        if (ownTabs() && session.tab() == 0 && stage.descriptionKey() != null && I18n.exists(stage.descriptionKey())) {
+        if (ownTabs() && !session.onSubPage() && session.tab() == 0 && stage.descriptionKey() != null && I18n.exists(stage.descriptionKey())) {
             panel.text(Component.translatable(stage.descriptionKey()), HINT);
         }
         List<Element.Dial> dials = new ArrayList<>();
@@ -371,6 +436,12 @@ public class WizardScreen extends MenuBackgroundScreen {
                 continue;
             }
             flushDials(dials);
+            if (element instanceof Element.Preview p) {
+                if (p != pinned(page)) {
+                    panel.row(List.of(new PreviewWidget(0, 0, column, p.height(), p, draft)), List.of(0), p.height() + PREVIEW_GAP);
+                }
+                continue;
+            }
             wideElement(stage, element);
         }
         flushDials(dials);
@@ -385,6 +456,9 @@ public class WizardScreen extends MenuBackgroundScreen {
             }).bounds(0, 0, column, 20).build();
             String hint = l.labelKey() + ".hint";
             panel.wide(link, I18n.exists(hint) ? Component.translatable(hint) : null, 24, 8);
+        } else if (element instanceof Element.Action a) {
+            String hint = a.labelKey() + ".hint";
+            panel.wide(actionButton(a), I18n.exists(hint) ? Component.translatable(hint) : null, 24, 8);
         } else if (element instanceof Element.Field f) {
             // A box can't carry its own label, so it sits right of one, as on a settings list.
             StringWidget label = new StringWidget(column - Controls.WIDTH - 4, 20, Labels.setting(f.key()), font).alignLeft();
@@ -401,7 +475,7 @@ public class WizardScreen extends MenuBackgroundScreen {
             String fieldHint = f.key().labelKey() + ".hint";
             panel.row(row, rowXs, I18n.exists(fieldHint) ? Component.translatable(fieldHint) : null, 38, 4);
         } else {
-            SettingKey<?> key = keyOf(element);
+            SettingKey<?> key = Element.settingOf(element);
             if (key == null) return;
             String owner = ownerIn(key.id());
             boolean borrowed = !draft.isLocked(key.id()) && owner != null && !owner.equals(stage.id());
@@ -413,6 +487,13 @@ public class WizardScreen extends MenuBackgroundScreen {
             if (tip != null && !draft.isLocked(key.id()) && !borrowed) controls.get(0).setTooltip(Tooltip.create(tip));
             String hintKey = key.labelKey() + ".hint";
             Component hint = I18n.exists(hintKey) ? Component.translatable(hintKey) : null;
+            if (element instanceof Element.Gallery) {
+                // Its name and hint go above the cards.
+                panel.text(hint == null ? Labels.setting(key) : Component.empty().append(Labels.setting(key)).append(
+                        Component.literal("\n")).append(hint.copy().withStyle(ChatFormatting.GRAY)), TEXT);
+                panel.row(controls, xs, controls.get(0).getHeight() + 10);
+                return;
+            }
             // Read-only shared rows (control and Edit) keep their hint too.
             if (controls.size() == 1) panel.wide(controls.get(0), hint, 38, 4);
             else panel.row(controls, xs, hint, 38, 4);
@@ -426,15 +507,68 @@ public class WizardScreen extends MenuBackgroundScreen {
                     .create(0, 0, width, 20, Labels.setting(t.key()), (b, v) -> draft.set(t.key(), v)));
         }
         if (element instanceof Element.Cycle c) {
-            List<String> options = draft.options(c.key()).stream().map(com.aetherianartificer.switchboard.api.v1.Choices.Option::id).toList();
+            return cycle(c.key(), width, true);
+        }
+        if (element instanceof Element.Segmented s) return segmented(s.key(), width, true);
+        if (element instanceof Element.Dropdown d) return dropdown(d.key(), width, true);
+        if (element instanceof Element.Gallery g) {
+            var options = draft.options(g.key()).stream().filter(o -> g.shown().test(draft, o.id())).toList();
             if (options.isEmpty()) return List.of();
-            String value = draft.get(c.key());
-            return List.of(CycleButton.<String>builder(o -> optionLabel(c.key(), o)).withValues(options)
-                    .withInitialValue(value != null && options.contains(value) ? value : options.get(0))
-                    .create(0, 0, width, 20, Labels.setting(c.key()), (b, v) -> draft.set(c.key(), v)));
+            return List.of(new PickWidget.Gallery(g.key().id(), width, g.columns(), Labels.setting(g.key()), options, draft.get(g.key()),
+                    o -> optionLabel(g.key(), o), v -> draft.set(g.key(), v), g.card(), draft));
         }
         if (element instanceof Element.Slider s) return number(s.key(), width, true);
         return List.of();
+    }
+
+    private List<String> optionIds(SettingKey<String> key) {
+        return draft.options(key).stream().map(com.aetherianartificer.switchboard.api.v1.Choices.Option::id).toList();
+    }
+
+    /** One choice as a button that cycles ({@code labelled}) or arrows; a long one opens its list instead. */
+    private List<AbstractWidget> cycle(SettingKey<String> key, int width, boolean labelled) {
+        List<String> options = optionIds(key);
+        if (options.isEmpty()) return List.of();
+        if (options.size() > MANY_OPTIONS) return dropdown(key, width, labelled);
+        String value = draft.get(key);
+        String shown = value != null && options.contains(value) ? value : options.get(0);
+        if (!labelled) {
+            return Controls.stepper(options, shown, o -> optionLabel(key, o), Labels.setting(key), width, v -> draft.set(key, v));
+        }
+        return List.of(CycleButton.<String>builder(o -> optionLabel(key, o)).withValues(options).withInitialValue(shown)
+                .create(0, 0, width, 20, Labels.setting(key), (b, v) -> draft.set(key, v)));
+    }
+
+    private List<AbstractWidget> segmented(SettingKey<String> key, int width, boolean labelled) {
+        List<String> options = optionIds(key);
+        Component label = Labels.setting(key);
+        int labelW = labelled ? font.width(label) + 8 : 0;
+        if (!PickWidget.Segments.fits(width - labelW, options, o -> optionLabel(key, o))) return cycle(key, width, labelled);
+        // Lined up with the rows around it when there is room.
+        if (labelled && PickWidget.Segments.fits(width / 2, options, o -> optionLabel(key, o))) labelW = Math.max(labelW, width / 2);
+        return List.of(new PickWidget.Segments(key.id(), width, labelW, label, options, draft.get(key), o -> optionLabel(key, o), v -> draft.set(key, v)));
+    }
+
+    private List<AbstractWidget> dropdown(SettingKey<String> key, int width, boolean labelled) {
+        List<String> options = optionIds(key);
+        if (options.isEmpty()) return List.of();
+        String value = draft.get(key);
+        Component now = value == null ? Component.literal("-") : optionLabel(key, value);
+        Component text = labelled ? Component.translatable("switchboard.value", Labels.setting(key), now) : now;
+        return List.of(Button.builder(Component.empty().append(text).append(" \u25BC"), b -> minecraft.setScreen(
+                new PickScreen(this, Labels.setting(key), options, value, o -> optionLabel(key, o), v -> draft.set(key, v))))
+                .size(width, 20).build());
+    }
+
+    private Button actionButton(Element.Action a) {
+        return Button.builder(Labels.of(a.labelKey(), a.id()), b -> {
+            if (a.saves()) save();
+            try {
+                a.run().accept(draft);
+            } catch (RuntimeException e) {
+                com.aetherianartificer.switchboard.SwitchboardMod.LOGGER.warn("[Switchboard] action {} failed", a.id(), e);
+            }
+        }).bounds(0, 0, column, 20).build();
     }
 
     /** An option's name: a fixed choice's from the lang file, a found one's as the server named it. */
@@ -452,13 +586,6 @@ public class WizardScreen extends MenuBackgroundScreen {
     private Component valueLabel(SettingKey<?> key, Object value) {
         if (key.type() instanceof SettingType.DynamicChoice && value instanceof String s) return optionLabel(key, s);
         return Labels.value(key, value);
-    }
-
-    private static SettingKey<?> keyOf(Element element) {
-        if (element instanceof Element.Toggle t) return t.key();
-        if (element instanceof Element.Cycle c) return c.key();
-        if (element instanceof Element.Slider s) return s.key();
-        return null;
     }
 
     /**
@@ -554,9 +681,13 @@ public class WizardScreen extends MenuBackgroundScreen {
         }
         addRenderableWidget(list);
         list.setScrollAmount(scroll);
+        pageFooter(page);
+    }
+
+    private void pageFooter(Page page) {
         addRenderableWidget(Button.builder(Component.translatable("switchboard.button.page_defaults"), b -> {
                     for (Element element : page.elements()) {
-                        SettingKey<?> key = element instanceof Element.Field f ? f.key() : keyOf(element);
+                        SettingKey<?> key = Element.settingOf(element);
                         if (key != null && !draft.isLocked(key.id())) draft.reset(key.id());
                     }
                 })
@@ -580,11 +711,13 @@ public class WizardScreen extends MenuBackgroundScreen {
             listSetting(stage, t.key(), w -> List.of(Controls.onOff(Boolean.TRUE.equals(draft.get(t.key())), w,
                     Labels.setting(t.key()), v -> draft.set(t.key(), v))));
         } else if (element instanceof Element.Cycle c) {
-            List<String> options = draft.options(c.key()).stream().map(com.aetherianartificer.switchboard.api.v1.Choices.Option::id).toList();
-            if (options.isEmpty()) return;
-            String value = draft.get(c.key());
-            listSetting(stage, c.key(), w -> Controls.stepper(options, options.contains(value) ? value : options.get(0),
-                    o -> optionLabel(c.key(), o), Labels.setting(c.key()), w, v -> draft.set(c.key(), v)));
+            if (!optionIds(c.key()).isEmpty()) listSetting(stage, c.key(), w -> cycle(c.key(), w, false));
+        } else if (element instanceof Element.Segmented s) {
+            if (!optionIds(s.key()).isEmpty()) listSetting(stage, s.key(), w -> segmented(s.key(), w, false));
+        } else if (element instanceof Element.Dropdown d) {
+            if (!optionIds(d.key()).isEmpty()) listSetting(stage, d.key(), w -> dropdown(d.key(), w, false));
+        } else if (element instanceof Element.Action a) {
+            list.wide(actionButton(a));
         } else if (element instanceof Element.Slider s) {
             listSetting(stage, s.key(), w -> number(s.key(), w, false));
         } else if (element instanceof Element.Field f) {
@@ -700,6 +833,11 @@ public class WizardScreen extends MenuBackgroundScreen {
     }
 
     private void save() {
+        if (player) {
+            com.aetherianartificer.switchboard.core.PlayerSettings.save(session);
+            minecraft.setScreen(returnTo);
+            return;
+        }
         Wire.Save save = new Wire.Save(draft.worldValues(), session.finishedStageIds());
         SwitchboardNet.toServer(new SaveC2S(Wire.encode(save)));
         minecraft.setScreen(returnTo);
@@ -714,13 +852,6 @@ public class WizardScreen extends MenuBackgroundScreen {
     public void tick() {
         super.tick();
         DemoShots.tick(this);
-        Tab picked = tabManager.getCurrentTab();
-        // Only the tab bar on screen may switch tabs; a sub-page has none, so a stale selection must not pull it back.
-        if (!session.onSubPage() && ownTabs() && picked instanceof PageTab tab && tabs.contains(tab) && tab.index() != session.tab()) {
-            session.selectTab(tab.index());
-            rebuildWidgets();
-            return;
-        }
         // Rebuild after a value changes, but never under a slider being dragged or a field being typed in.
         if (dirty && !minecraft.mouseHandler.isLeftPressed() && !typing()) rebuildWidgets();
     }
@@ -743,6 +874,7 @@ public class WizardScreen extends MenuBackgroundScreen {
             closePage();
             return true;
         }
+        if ((key == 257 || key == 335 || key == 32) && onTabs() && getFocused() instanceof TabButton button && pickTab(tabButtons.indexOf(button))) return true;
         return super.keyPressed(key, scan, modifiers);
     }
 
@@ -811,6 +943,17 @@ public class WizardScreen extends MenuBackgroundScreen {
         return counts;
     }
 
+    private void drawProgress(GuiGraphics g, int total) {
+        int reached = 0;
+        for (int i = 0; i < total; i++) if (session.visited(i)) reached++;
+        int barL = sideX + 8;
+        int barR = sideX + sideW - 9;
+        int filled = (barR - barL) * reached / Math.max(1, total);
+        g.fill(barL, 19, barR, 21, 0xFF303030);
+        if (rtl) g.fill(barR - filled, 19, barR, 21, 0xFF5FBF5F);
+        else g.fill(barL, 19, barL + filled, 21, 0xFF5FBF5F);
+    }
+
     /**
      * "World Setup" with a progress bar under it, then the steps: a mark for where each stands (green check
      * once reached, white dot for the one on screen, ring for those ahead), the mod's name, and how many of
@@ -823,15 +966,7 @@ public class WizardScreen extends MenuBackgroundScreen {
         drawSideText(g, title, 7, TEXT, 0, 0);
 
         int total = session.steps().size();
-        int reached = 0;
-        for (int i = 0; i < total; i++) if (session.visited(i)) reached++;
-        int barL = sideX + 8;
-        int barR = sideX + sideW - 9;
-        int filled = (barR - barL) * reached / Math.max(1, total);
-        g.fill(barL, 19, barR, 21, 0xFF303030);
-        if (rtl) g.fill(barR - filled, 19, barR, 21, 0xFF5FBF5F);
-        else g.fill(barL, 19, barL + filled, 21, 0xFF5FBF5F);
-
+        if (!player) drawProgress(g, total);
         int[] counts = changeCounts();
         boolean iconSlot = Icons.any(session.steps().stream().map(Flow.Step::stage).toList());
         if (searching()) {
@@ -867,6 +1002,9 @@ public class WizardScreen extends MenuBackgroundScreen {
             int markColor;
             if (current) {
                 mark = "●";
+                markColor = TEXT;
+            } else if (player) {
+                mark = "";
                 markColor = TEXT;
             } else if (session.visited(i)) {
                 mark = "✔";
@@ -965,13 +1103,15 @@ public class WizardScreen extends MenuBackgroundScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (scrollSide(mouseX, mouseY, scrollY)) return true;
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        if (super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
+        return panel != null && panel.wheel(mouseY, scrollY);
     }
     //?} else {
     /*@Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (scrollSide(mouseX, mouseY, delta)) return true;
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        if (super.mouseScrolled(mouseX, mouseY, delta)) return true;
+        return panel != null && panel.wheel(mouseY, delta);
     }
     *///?}
 
@@ -1007,6 +1147,15 @@ public class WizardScreen extends MenuBackgroundScreen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && onTabs()) {
+            for (int i = 0; i < tabButtons.size(); i++) {
+                if (tabButtons.get(i).isMouseOver(mouseX, mouseY) && pickTab(i)) {
+                    minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                            net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
+                    return true;
+                }
+            }
+        }
         int hit = button == 0 ? hitAt(mouseX, mouseY) : -1;
         if (hit >= 0) {
             var h = hits.get(hit);
