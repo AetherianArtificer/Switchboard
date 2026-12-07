@@ -161,6 +161,12 @@ final class PagePanel extends AbstractContainerEventHandler implements Renderabl
         return children;
     }
 
+    /** Where the page sits, so arrow keys can move from it to the tabs above and the footer below. */
+    @Override
+    public net.minecraft.client.gui.navigation.ScreenRectangle getRectangle() {
+        return new net.minecraft.client.gui.navigation.ScreenRectangle(left, top, width, bottom - top);
+    }
+
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return mouseY >= top && mouseY < bottom && mouseX >= left - 4 && mouseX < left + width + 2 * SCROLLBAR + 4;

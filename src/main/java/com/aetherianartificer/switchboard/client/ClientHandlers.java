@@ -67,7 +67,18 @@ public final class ClientHandlers {
         if (steps.isEmpty()) return;
         SettingRegistry reg = SettingRegistry.build(ordered).registry();
         Draft draft = new Draft(reg, open.world(), open.pack(), open.locked());
-        draft.setFoundChoices(open.choices());
+        // A choice the server could not list (a dedicated server has no resource packs) is listed here instead.
+        Map<String, List<com.aetherianartificer.switchboard.api.v1.Choices.Option>> choices = new java.util.LinkedHashMap<>(open.choices());
+        for (var key : reg.all()) {
+            if (choices.containsKey(key.id()) || !(key.type() instanceof com.aetherianartificer.switchboard.api.v1.SettingType.DynamicChoice dynamic)) continue;
+            try {
+                var found = dynamic.source().options();
+                if (found != null && !found.isEmpty()) choices.put(key.id(), List.copyOf(found));
+            } catch (RuntimeException | LinkageError e) {
+                // Left to any id, as before.
+            }
+        }
+        draft.setFoundChoices(choices);
         Session session = new Session(steps, draft, open.firstRun(), open.openAt());
         if (open.firstRun()) {
             // Wait for the world to be on screen, and for any other first-join screen to close.

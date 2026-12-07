@@ -39,7 +39,10 @@ final class DemoShots {
 
     static {
         PLAN.add(new Step("01-welcome", s -> {}));
-        PLAN.add(new Step("02-welcome-cozy", s -> Styles.apply(s.draft(), Styles.merged(stages(s)).get(PlayStyle.COZY))));
+        PLAN.add(new Step("02-welcome-cozy", s -> {
+            var cozy = Styles.merged(stages(s)).get(PlayStyle.COZY);
+            if (cozy != null) Styles.apply(s.draft(), cozy);
+        }));
         PLAN.add(new Step("03-world-basics", Session::next));
         PLAN.add(new Step("04-abouttime", Session::next));
         PLAN.add(new Step("05-letstalk", Session::next));

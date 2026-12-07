@@ -79,6 +79,8 @@ public class WizardScreen extends MenuBackgroundScreen {
     private static final int TEXT = 0xFFFFFF;
     private static final int HINT = 0xA0A0A0;
     private static final int STEP_LINE = 46;
+    /** Room above the footer for the gray line of keyboard shortcuts. */
+    private static final int KEYS_LINE = 11;
 
     /** Over this many options a cycle draws as a dropdown. */
     private static final int MANY_OPTIONS = 8;
@@ -94,6 +96,8 @@ public class WizardScreen extends MenuBackgroundScreen {
     private final List<TabButton> tabButtons = new ArrayList<>();
     private PagePanel panel;
     private RowList list;
+    /** The footer button Enter presses: Continue, Next, Finish or Done. */
+    private Button primary;
     private Screen returnTo;
     private boolean dirty;
     private String shownAt = "";
@@ -228,6 +232,7 @@ public class WizardScreen extends MenuBackgroundScreen {
         dirty = false;
         panel = null;
         list = null;
+        primary = null;
 
         layoutAreas();
         tabs.clear();
@@ -250,7 +255,7 @@ public class WizardScreen extends MenuBackgroundScreen {
             return;
         }
         int top = ownTabs() && !session.onSubPage() ? tabRow() + 16 : 44;
-        int bottom = height - 36 - (stepLine() && !session.onSubPage() ? 16 : 0);
+        int bottom = height - 36 - KEYS_LINE - (stepLine() && !session.onSubPage() ? 16 : 0);
         Element.Preview pinned = pinned(session.page());
         if (pinned != null) {
             int h = Math.min(pinned.height(), Math.max(16, (bottom - top) * 45 / 100));
@@ -671,7 +676,7 @@ public class WizardScreen extends MenuBackgroundScreen {
     // ---- A sub-page: title, intro, a label-left settings list, Defaults and Done
 
     private void subPage(double scroll) {
-        list = new RowList(this, minecraft, contentW, height - 36 - 44, 44, column);
+        list = new RowList(this, minecraft, contentW, height - 36 - KEYS_LINE - 44, 44, column);
         list.place(contentX);
         Stage stage = session.step().stage();
         Page page = session.page();
@@ -692,7 +697,7 @@ public class WizardScreen extends MenuBackgroundScreen {
                     }
                 })
                 .bounds(centerX() - 4 - half(), height - 28, half(), 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> closePage()).bounds(centerX() + 4, height - 28, half(), 20).build());
+        primary = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> closePage()).bounds(centerX() + 4, height - 28, half(), 20).build());
     }
 
     private void listElement(Stage stage, Element element) {
@@ -808,12 +813,12 @@ public class WizardScreen extends MenuBackgroundScreen {
         int l = centerX() - 4 - half();
         int r = centerX() + 4;
         if (!session.firstRun()) {
-            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> save()).bounds(rtl ? r : l, y, half(), 20).build());
-            addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).bounds(rtl ? l : r, y, half(), 20).build());
+            primary = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> save()).bounds(rtl ? r : l, y, half(), 20).build());
+            addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> minecraft.setScreen(returnTo)).bounds(rtl ? l : r, y, half(), 20).build());
             return;
         }
         if (!many()) {
-            addRenderableWidget(Button.builder(Component.translatable("switchboard.button.continue"), b -> save())
+            primary = addRenderableWidget(Button.builder(Component.translatable("switchboard.button.continue"), b -> save())
                     .bounds(centerX() - 100, y, 200, 20).build());
             return;
         }
@@ -821,7 +826,7 @@ public class WizardScreen extends MenuBackgroundScreen {
                 .bounds(rtl ? r : l, y, half(), 20).build();
         back.active = !session.isFirst();
         addRenderableWidget(back);
-        addRenderableWidget(Button.builder(Component.translatable(session.isLast() ? "switchboard.button.finish" : "switchboard.button.next"),
+        primary = addRenderableWidget(Button.builder(Component.translatable(session.isLast() ? "switchboard.button.finish" : "switchboard.button.next"),
                 b -> {
                     if (session.isLast()) save();
                     else go(session.current() + 1);
@@ -843,9 +848,39 @@ public class WizardScreen extends MenuBackgroundScreen {
         minecraft.setScreen(returnTo);
     }
 
+    /**
+     * Escape, and a controller's Back through it, steps back one level: out of a search, out of a sub-page,
+     * to the previous mod on a new world, or out of the wizard when opened by command. On a new world's first
+     * step there is nowhere to go back to, so it does nothing; the shortcut line shows Enter to continue.
+     */
     @Override
     public void onClose() {
-        minecraft.setScreen(returnTo);
+        back();
+    }
+
+    private boolean back() {
+        if (escapeLabel() == null) return false;
+        if (sideW > 0 && searching()) {
+            query = "";
+            hitScroll = 0;
+            rebuildWidgets();
+        } else if (session.onSubPage()) {
+            closePage();
+        } else if (!session.firstRun()) {
+            minecraft.setScreen(returnTo);
+        } else {
+            go(session.current() - 1);
+        }
+        return true;
+    }
+
+    /** What Escape does here, for the shortcut line, or null when it does nothing. */
+    private Component escapeLabel() {
+        if (sideW > 0 && searching()) return Component.translatable("switchboard.keys.clear");
+        if (session.onSubPage()) return Component.translatable("switchboard.button.back");
+        if (!session.firstRun()) return CommonComponents.GUI_CANCEL;
+        if (many() && !session.isFirst() && session.canGoTo(session.current() - 1)) return Component.translatable("switchboard.button.back");
+        return null;
     }
 
     @Override
@@ -857,25 +892,65 @@ public class WizardScreen extends MenuBackgroundScreen {
     }
 
     private boolean typing() {
-        GuiEventListener focus = getFocused();
-        while (focus instanceof ContainerEventHandler c && c.getFocused() != null) focus = c.getFocused();
-        return focus instanceof EditBox box && box.isFocused();
+        return focusedLeaf() instanceof EditBox box && box.isFocused();
     }
 
     @Override
     public boolean shouldCloseOnEsc() {
-        return !session.firstRun() || session.onSubPage();
+        return escapeLabel() != null;
     }
 
+    /**
+     * Keys, as vanilla's own screens take them: Tab and the arrows move the focus, Enter or Space presses the
+     * focused control, Ctrl+Tab and Ctrl+Shift+Tab (or Ctrl+1 to 9) switch tabs as on Create World. Enter
+     * with nothing chosen by keyboard presses the footer's main button, so the wizard can be walked with Enter
+     * alone. Controller mods that send these keys get the same: A as Enter, B as Escape.
+     */
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
-        // Escape on a sub-page goes back a page, as Done does.
-        if (key == 256 && session.onSubPage()) {
-            closePage();
+        if (key == 256) {
+            back();
             return true;
         }
-        if ((key == 257 || key == 335 || key == 32) && onTabs() && getFocused() instanceof TabButton button && pickTab(tabButtons.indexOf(button))) return true;
+        if (onTabs() && hasControlDown()) {
+            int to = key == 258 ? Math.floorMod(session.tab() + (hasShiftDown() ? -1 : 1), tabs.size())
+                    : key >= 49 && key <= 57 ? key - 49 : -1;
+            if (to >= 0 && to < tabs.size()) {
+                if (pickTab(to)) clickSound();
+                return true;
+            }
+        }
+        boolean enter = key == 257 || key == 335;
+        if ((enter || key == 32) && onTabs() && getFocused() instanceof TabButton button && pickTab(tabButtons.indexOf(button))) return true;
+        if (enter && typing()) {
+            // Enter in the search box goes to the first setting found.
+            if (sideW > 0 && searching() && focusedLeaf() instanceof EditBox && !hits.isEmpty()) {
+                var h = hits.get(0);
+                if (session.goToSetting(h.stageId(), h.settingId())) {
+                    clickSound();
+                    query = "";
+                    hitScroll = 0;
+                    rebuildWidgets();
+                }
+                return true;
+            }
+            return super.keyPressed(key, scan, modifiers);
+        }
+        if (enter && primary != null && !(minecraft.getLastInputType().isKeyboard() && focusedLeaf() instanceof AbstractWidget)) {
+            return primary.keyPressed(257, scan, modifiers);
+        }
         return super.keyPressed(key, scan, modifiers);
+    }
+
+    private GuiEventListener focusedLeaf() {
+        GuiEventListener focus = getFocused();
+        while (focus instanceof ContainerEventHandler c && c.getFocused() != null) focus = c.getFocused();
+        return focus;
+    }
+
+    private void clickSound() {
+        minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
     }
 
     // ---- Drawing
@@ -914,6 +989,24 @@ public class WizardScreen extends MenuBackgroundScreen {
             }
         }
         if (stepLine() && !session.onSubPage()) drawStepLine(g, mouseX, mouseY);
+        drawKeys(g);
+    }
+
+    /** A dim line of the keyboard shortcuts above the footer, cut to fit. */
+    private void drawKeys(GuiGraphics g) {
+        List<Component> parts = new ArrayList<>();
+        if (primary != null && primary.active) parts.add(Component.translatable("switchboard.keys.enter", primary.getMessage()));
+        if (onTabs()) parts.add(Component.translatable("switchboard.keys.tabs"));
+        parts.add(Component.translatable("switchboard.keys.move"));
+        Component esc = escapeLabel();
+        if (esc != null) parts.add(Component.translatable("switchboard.keys.escape", esc));
+        StringBuilder line = new StringBuilder();
+        for (Component part : parts) {
+            if (line.length() > 0) line.append("    ");
+            line.append(part.getString());
+        }
+        String shown = font.plainSubstrByWidth(line.toString(), contentW - 16);
+        g.drawString(font, shown, centerX() - font.width(shown) / 2, height - 28 - KEYS_LINE, 0x6A6A6A, false);
     }
 
     // ---- The list of mods
@@ -1125,7 +1218,7 @@ public class WizardScreen extends MenuBackgroundScreen {
 
     /** "<  Step 2 of 6: Townstead  >" above the footer; the arrows go to the mods either side. */
     private void drawStepLine(GuiGraphics g, int mouseX, int mouseY) {
-        int y = height - STEP_LINE;
+        int y = height - STEP_LINE - KEYS_LINE;
         Component middle = Component.translatable("switchboard.step.line", session.current() + 1, session.steps().size(),
                 stepTitle(session.current()).copy().withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY);
         int w = font.width(middle);
