@@ -51,10 +51,24 @@ dependencies {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    // SwitchboardBench is tagged "bench" and only runs with -Pbench, writing its table to build/bench.txt.
+    val bench = providers.gradleProperty("bench").isPresent
+    useJUnitPlatform { if (bench) includeTags("bench") else excludeTags("bench") }
+    if (bench) {
+        outputs.upToDateWhen { false }
+        maxHeapSize = "2g"
+        testLogging { showStandardStreams = true }
+    }
+    systemProperty("switchboard.benchOut", layout.buildDirectory.file("bench.txt").get().asFile.absolutePath)
     // Fail fast instead of hanging: every test gets 10 seconds unless it says otherwise.
     systemProperty("junit.jupiter.execution.timeout.default", "10 s")
     systemProperty("switchboard.classes", sourceSets.main.get().output.classesDirs.asPath)
+    // ApiV1SignatureTest checks api/v1 against this list; -PupdateApi=true records additions.
+    systemProperty("switchboard.apiBaseline", rootProject.file("api/v1-signatures.txt").absolutePath)
+    systemProperty("switchboard.updateApi", providers.gradleProperty("updateApi").orElse("false").get())
+    // The list is a test input, so editing it (or asking for an update) reruns the check.
+    inputs.file(rootProject.file("api/v1-signatures.txt")).withPropertyName("apiBaseline").optional()
+    inputs.property("updateApi", providers.gradleProperty("updateApi").orElse("false"))
 }
 
 tasks.register<Jar>("apiJar") {
@@ -70,6 +84,8 @@ tasks.register<Jar>("apiJar") {
 layout.buildDirectory.set(file("${rootProject.projectDir}/.cache/build-1.20.1-forge"))
 
 tasks.withType<ProcessResources> {
+    // The MIT notice travels with every copy, including the one bundled inside other mods' jars.
+    from(rootProject.file("LICENSE")) { rename { "LICENSE_switchboard" } }
     val replaceProperties = mapOf("version" to project.version)
     inputs.properties(replaceProperties)
     filesMatching("META-INF/mods.toml") {

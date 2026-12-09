@@ -6,6 +6,7 @@ import com.aetherianartificer.switchboard.api.v1.SettingView;
 import com.google.gson.JsonElement;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,14 @@ public final class Draft implements SettingView {
     private final Map<String, JsonElement> openingWorld;
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     private Map<String, List<com.aetherianartificer.switchboard.api.v1.Choices.Option>> found = Map.of();
+    /** Parsed values in effect, by id, until the next change; the screen reads them many times a frame. */
+    private final Map<String, Object> values = new HashMap<>();
+    /** Parsed opening values, by id: they never change. */
+    private final Map<String, Object> baselineValues = new HashMap<>();
+    /** Bumped on every change, so callers can keep what they worked out from the draft until it moves. */
+    private int version;
+    private Set<String> changed;
+    private static final Object NONE = new Object();
 
     public Draft(SettingRegistry registry, Map<String, JsonElement> world, Map<String, JsonElement> pack, Set<String> locked) {
         this.registry = registry;
@@ -69,29 +78,47 @@ public final class Draft implements SettingView {
         listeners.add(listener);
     }
 
+    /** Counts changes: equal numbers mean nothing changed in between. */
+    public int version() {
+        return version;
+    }
+
     /** The draft value of a setting, typed, or null when unknown. */
     public Object value(String id) {
+        Object cached = values.get(id);
+        if (cached != null) return cached == NONE ? null : cached;
         SettingKey<?> key = registry.key(id);
         if (key == null) return null;
-        JsonElement json = Layers.effective(pack, locked, world).get(id);
+        // As Layers.effective, for one id: a lock keeps the modpack's value, else the world's own, else the modpack's.
+        JsonElement json = locked.contains(id) || !world.containsKey(id) ? pack.get(id) : world.get(id);
         Object parsed = json == null ? null : key.type().parse(json);
-        return parsed != null ? parsed : key.fallback();
+        Object value = parsed != null ? parsed : key.fallback();
+        values.put(id, value == null ? NONE : value);
+        return value;
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public <T> T get(SettingKey<T> key) {
         Object value = value(key.id());
-        return value != null && key.type().accepts(value) ? (T) value : key.fallback();
+        if (value == null) return key.fallback();
+        // The registry's own key parsed it, so it fits; only a different key under the same id needs checking.
+        SettingKey<?> own = registry.key(key.id());
+        if (own == key || own != null && own.type().equals(key.type())) return (T) value;
+        return key.type().accepts(value) ? (T) value : key.fallback();
     }
 
     /** The value a setting had when the draft was opened, typed, for the Review step's "from". */
     public Object baselineValue(String id) {
+        Object cached = baselineValues.get(id);
+        if (cached != null) return cached == NONE ? null : cached;
         SettingKey<?> key = registry.key(id);
         if (key == null) return null;
         JsonElement json = baseline.get(id);
         Object parsed = json == null ? null : key.type().parse(json);
-        return parsed != null ? parsed : key.fallback();
+        Object value = parsed != null ? parsed : key.fallback();
+        baselineValues.put(id, value == null ? NONE : value);
+        return value;
     }
 
     public boolean isLocked(String id) {
@@ -171,12 +198,14 @@ public final class Draft implements SettingView {
 
     /** Ids whose value in effect differs from when the draft was opened, for the Review step. */
     public Set<String> changed() {
+        if (changed != null) return changed;
         Set<String> out = new TreeSet<>();
         // By value, so writing a setting's default (as a play style does) is not a change.
         for (SettingKey<?> key : registry.all()) {
             if (!Objects.equals(value(key.id()), baselineValue(key.id()))) out.add(key.id());
         }
-        return out;
+        changed = Collections.unmodifiableSet(out);
+        return changed;
     }
 
     private Result put(String id, JsonElement json) {
@@ -191,6 +220,9 @@ public final class Draft implements SettingView {
     }
 
     private void fireChanged() {
+        version++;
+        values.clear();
+        changed = null;
         for (Runnable listener : listeners) listener.run();
     }
 }

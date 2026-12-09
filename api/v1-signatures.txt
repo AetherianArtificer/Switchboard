@@ -1,0 +1,369 @@
+# Every public signature of Switchboard's api/v1, checked by ApiV1SignatureTest.
+# Mods compiled against an earlier Switchboard run on the newest bundled copy, so nothing here may
+# be removed or changed. Additions: gradlew test -PupdateApi=true, then bump the minor version.
+ctor com.aetherianartificer.switchboard.api.v1.Choices$Option(java.lang.String, java.lang.String, java.lang.String)
+ctor com.aetherianartificer.switchboard.api.v1.Choices$Option(java.lang.String, java.lang.String, java.lang.String, java.lang.String)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Action(java.lang.String, java.lang.String, java.util.function.Consumer<com.aetherianartificer.switchboard.api.v1.SettingView>, boolean, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Cycle(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Dial(java.lang.String, java.lang.String, java.util.List<com.aetherianartificer.switchboard.api.v1.Element$Level>, java.lang.String, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Dropdown(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Field(com.aetherianartificer.switchboard.api.v1.SettingKey<?>, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Gallery(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, int, com.aetherianartificer.switchboard.api.v1.Painter$Card, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Gallery(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, int, com.aetherianartificer.switchboard.api.v1.Painter$Card, com.aetherianartificer.switchboard.api.v1.Condition, com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Level(java.lang.String, java.util.Map<com.aetherianartificer.switchboard.api.v1.SettingKey<?>, java.lang.Object>)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Link(java.lang.String, java.lang.String, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Preview(int, com.aetherianartificer.switchboard.api.v1.Painter, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Segmented(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Slider(com.aetherianartificer.switchboard.api.v1.SettingKey<? extends java.lang.Number>, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Text(java.lang.String, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Toggle(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.Boolean>, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Page(java.lang.String, java.lang.String, java.util.List<com.aetherianartificer.switchboard.api.v1.Element>)
+ctor com.aetherianartificer.switchboard.api.v1.Painter$Area(int, int, int, int, int, int, float)
+ctor com.aetherianartificer.switchboard.api.v1.SettingType$Bool()
+ctor com.aetherianartificer.switchboard.api.v1.SettingType$Choice(java.util.List<java.lang.String>)
+ctor com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange(double, double)
+ctor com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice(com.aetherianartificer.switchboard.api.v1.Choices)
+ctor com.aetherianartificer.switchboard.api.v1.SettingType$IntRange(int, int)
+ctor com.aetherianartificer.switchboard.api.v1.SettingType$Text(int)
+field com.aetherianartificer.switchboard.api.v1.Condition.ALWAYS : com.aetherianartificer.switchboard.api.v1.Condition [static final]
+field com.aetherianartificer.switchboard.api.v1.PlayStyle.ALL : java.util.List<java.lang.String> [static final]
+field com.aetherianartificer.switchboard.api.v1.PlayStyle.COZY : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.PlayStyle.FULL : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.PlayStyle.HARD : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.PlayStyle.LIGHT : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.PlayStyle.OFF : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Ranks.CONFLICT : int [static final]
+field com.aetherianartificer.switchboard.api.v1.Ranks.DEFAULT : int [static final]
+field com.aetherianartificer.switchboard.api.v1.Ranks.FLAVOR : int [static final]
+field com.aetherianartificer.switchboard.api.v1.Ranks.PEOPLE : int [static final]
+field com.aetherianartificer.switchboard.api.v1.Ranks.TIME_AND_WORLD : int [static final]
+field com.aetherianartificer.switchboard.api.v1.Ranks.WORLD_SYSTEMS : int [static final]
+field com.aetherianartificer.switchboard.api.v1.SettingKey.SHARED : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Switchboard.API_VERSION : int [static final]
+field com.aetherianartificer.switchboard.api.v1.Switchboard.MOD_ID : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Topics.CONFLICT : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Topics.FLAVOR : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Topics.OTHER : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Topics.PEOPLE : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Topics.TIME_AND_WORLD : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.Topics.WORLD_SYSTEMS : java.lang.String [static final]
+field com.aetherianartificer.switchboard.api.v1.WorldSetup$Result.INVALID : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [static final]
+field com.aetherianartificer.switchboard.api.v1.WorldSetup$Result.LOCKED : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [static final]
+field com.aetherianartificer.switchboard.api.v1.WorldSetup$Result.OK : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [static final]
+field com.aetherianartificer.switchboard.api.v1.WorldSetup$Result.UNKNOWN : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [static final]
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.id() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.image() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.name() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.nameKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.of(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Choices$Option [static]
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.of(java.lang.String, java.lang.String, java.lang.String) : com.aetherianartificer.switchboard.api.v1.Choices$Option [static]
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Choices$Option.withImage(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Choices$Option
+method com.aetherianartificer.switchboard.api.v1.Choices.options() : java.util.List<com.aetherianartificer.switchboard.api.v1.Choices$Option> [abstract]
+method com.aetherianartificer.switchboard.api.v1.Condition.and(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Condition default
+method com.aetherianartificer.switchboard.api.v1.Condition.is(com.aetherianartificer.switchboard.api.v1.SettingKey<T>, T) : com.aetherianartificer.switchboard.api.v1.Condition [static]
+method com.aetherianartificer.switchboard.api.v1.Condition.modLoaded(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Condition [static]
+method com.aetherianartificer.switchboard.api.v1.Condition.negate() : com.aetherianartificer.switchboard.api.v1.Condition default
+method com.aetherianartificer.switchboard.api.v1.Condition.on(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.Boolean>) : com.aetherianartificer.switchboard.api.v1.Condition [static]
+method com.aetherianartificer.switchboard.api.v1.Condition.or(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Condition default
+method com.aetherianartificer.switchboard.api.v1.Condition.test(com.aetherianartificer.switchboard.api.v1.SettingView) : boolean [abstract]
+method com.aetherianartificer.switchboard.api.v1.Element$Action.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Action.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Action.id() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Action.labelKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Action.run() : java.util.function.Consumer<com.aetherianartificer.switchboard.api.v1.SettingView>
+method com.aetherianartificer.switchboard.api.v1.Element$Action.saves() : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Action.saving() : com.aetherianartificer.switchboard.api.v1.Element$Action
+method com.aetherianartificer.switchboard.api.v1.Element$Action.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Action.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Action.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Action
+method com.aetherianartificer.switchboard.api.v1.Element$Cycle.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Cycle.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Cycle.key() : com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.Element$Cycle.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Cycle.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Cycle.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Cycle
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.detailsPage() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.id() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.labelKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.levelIn(com.aetherianartificer.switchboard.api.v1.SettingView) : int
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.levels() : java.util.List<com.aetherianartificer.switchboard.api.v1.Element$Level>
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Dial.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Dial
+method com.aetherianartificer.switchboard.api.v1.Element$Dropdown.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Dropdown.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Dropdown.key() : com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.Element$Dropdown.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Dropdown.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Dropdown.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Dropdown
+method com.aetherianartificer.switchboard.api.v1.Element$Field.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Field.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Field.key() : com.aetherianartificer.switchboard.api.v1.SettingKey<?>
+method com.aetherianartificer.switchboard.api.v1.Element$Field.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Field.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Field.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Field
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown.test(com.aetherianartificer.switchboard.api.v1.SettingView, java.lang.String) : boolean [abstract]
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.card() : com.aetherianartificer.switchboard.api.v1.Painter$Card
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.columns() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.columns(int) : com.aetherianartificer.switchboard.api.v1.Element$Gallery
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.key() : com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.only(com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown) : com.aetherianartificer.switchboard.api.v1.Element$Gallery
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.painted(com.aetherianartificer.switchboard.api.v1.Painter$Card) : com.aetherianartificer.switchboard.api.v1.Element$Gallery
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.shown() : com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Gallery.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Gallery
+method com.aetherianartificer.switchboard.api.v1.Element$Level.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Level.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Level.nameKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Level.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Level.values() : java.util.Map<com.aetherianartificer.switchboard.api.v1.SettingKey<?>, java.lang.Object>
+method com.aetherianartificer.switchboard.api.v1.Element$Link.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Link.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Link.labelKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Link.pageId() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Link.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Link.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Link.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Link
+method com.aetherianartificer.switchboard.api.v1.Element$Preview.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Preview.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Preview.height() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Preview.painter() : com.aetherianartificer.switchboard.api.v1.Painter
+method com.aetherianartificer.switchboard.api.v1.Element$Preview.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Preview.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Preview.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Preview
+method com.aetherianartificer.switchboard.api.v1.Element$Segmented.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Segmented.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Segmented.key() : com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.Element$Segmented.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Segmented.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Segmented.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Segmented
+method com.aetherianartificer.switchboard.api.v1.Element$Slider.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Slider.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Slider.key() : com.aetherianartificer.switchboard.api.v1.SettingKey<? extends java.lang.Number>
+method com.aetherianartificer.switchboard.api.v1.Element$Slider.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Slider.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Slider.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Slider
+method com.aetherianartificer.switchboard.api.v1.Element$Text.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Text.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Text.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Text.translationKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Text.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Text.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Text
+method com.aetherianartificer.switchboard.api.v1.Element$Toggle.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Toggle.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Toggle.key() : com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.Boolean>
+method com.aetherianartificer.switchboard.api.v1.Element$Toggle.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Toggle.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Toggle.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Toggle
+method com.aetherianartificer.switchboard.api.v1.Element.action(java.lang.String, java.lang.String, java.util.function.Consumer<com.aetherianartificer.switchboard.api.v1.SettingView>) : com.aetherianartificer.switchboard.api.v1.Element$Action [static]
+method com.aetherianartificer.switchboard.api.v1.Element.cycle(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>) : com.aetherianartificer.switchboard.api.v1.Element$Cycle [static]
+method com.aetherianartificer.switchboard.api.v1.Element.dial(java.lang.String, java.lang.String, java.lang.String, com.aetherianartificer.switchboard.api.v1.Element$Level[]) : com.aetherianartificer.switchboard.api.v1.Element$Dial [static]
+method com.aetherianartificer.switchboard.api.v1.Element.dropdown(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>) : com.aetherianartificer.switchboard.api.v1.Element$Dropdown [static]
+method com.aetherianartificer.switchboard.api.v1.Element.field(com.aetherianartificer.switchboard.api.v1.SettingKey<?>) : com.aetherianartificer.switchboard.api.v1.Element$Field [static]
+method com.aetherianartificer.switchboard.api.v1.Element.gallery(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>) : com.aetherianartificer.switchboard.api.v1.Element$Gallery [static]
+method com.aetherianartificer.switchboard.api.v1.Element.level(java.lang.String, java.util.Map<com.aetherianartificer.switchboard.api.v1.SettingKey<?>, java.lang.Object>) : com.aetherianartificer.switchboard.api.v1.Element$Level [static]
+method com.aetherianartificer.switchboard.api.v1.Element.link(java.lang.String, java.lang.String) : com.aetherianartificer.switchboard.api.v1.Element$Link [static]
+method com.aetherianartificer.switchboard.api.v1.Element.preview(int, com.aetherianartificer.switchboard.api.v1.Painter) : com.aetherianartificer.switchboard.api.v1.Element$Preview [static]
+method com.aetherianartificer.switchboard.api.v1.Element.segmented(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>) : com.aetherianartificer.switchboard.api.v1.Element$Segmented [static]
+method com.aetherianartificer.switchboard.api.v1.Element.settingOf(com.aetherianartificer.switchboard.api.v1.Element) : com.aetherianartificer.switchboard.api.v1.SettingKey<?> [static]
+method com.aetherianartificer.switchboard.api.v1.Element.slider(com.aetherianartificer.switchboard.api.v1.SettingKey<? extends java.lang.Number>) : com.aetherianartificer.switchboard.api.v1.Element$Slider [static]
+method com.aetherianartificer.switchboard.api.v1.Element.text(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Element$Text [static]
+method com.aetherianartificer.switchboard.api.v1.Element.toggle(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.Boolean>) : com.aetherianartificer.switchboard.api.v1.Element$Toggle [static]
+method com.aetherianartificer.switchboard.api.v1.Element.visible() : com.aetherianartificer.switchboard.api.v1.Condition [abstract]
+method com.aetherianartificer.switchboard.api.v1.Page.elements() : java.util.List<com.aetherianartificer.switchboard.api.v1.Element>
+method com.aetherianartificer.switchboard.api.v1.Page.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Page.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Page.id() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Page.of(java.lang.String, java.lang.String, com.aetherianartificer.switchboard.api.v1.Element[]) : com.aetherianartificer.switchboard.api.v1.Page [static]
+method com.aetherianartificer.switchboard.api.v1.Page.titleKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Page.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.height() : int
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.mouseX() : int
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.mouseY() : int
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.partialTick() : float
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.width() : int
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.x() : int
+method com.aetherianartificer.switchboard.api.v1.Painter$Area.y() : int
+method com.aetherianartificer.switchboard.api.v1.Painter$Card.paint(java.lang.Object, com.aetherianartificer.switchboard.api.v1.Painter$Area, java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingView) : void [abstract]
+method com.aetherianartificer.switchboard.api.v1.Painter.paint(java.lang.Object, com.aetherianartificer.switchboard.api.v1.Painter$Area, com.aetherianartificer.switchboard.api.v1.SettingView) : void [abstract]
+method com.aetherianartificer.switchboard.api.v1.PlayStyle.nameKey(java.lang.String) : java.lang.String [static]
+method com.aetherianartificer.switchboard.api.v1.SettingKey.backedBy(java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingType<T>, java.util.function.Supplier<T>) : com.aetherianartificer.switchboard.api.v1.SettingKey<T> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingKey.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingKey.fallback() : T
+method com.aetherianartificer.switchboard.api.v1.SettingKey.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.SettingKey.id() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingKey.isPlayer() : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingKey.isShared() : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingKey.labelKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingKey.namespace() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingKey.of(java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingType<T>, T) : com.aetherianartificer.switchboard.api.v1.SettingKey<T> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingKey.path() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingKey.player(java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingType<T>, T) : com.aetherianartificer.switchboard.api.v1.SettingKey<T> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingKey.player(java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingType<T>, T, java.util.function.Supplier<T>, java.util.function.Consumer<T>) : com.aetherianartificer.switchboard.api.v1.SettingKey<T> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingKey.playerDefault() : T
+method com.aetherianartificer.switchboard.api.v1.SettingKey.shared(java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingType<T>, T) : com.aetherianartificer.switchboard.api.v1.SettingKey<T> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingKey.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingKey.type() : com.aetherianartificer.switchboard.api.v1.SettingType<T>
+method com.aetherianartificer.switchboard.api.v1.SettingKey.write(T) : void
+method com.aetherianartificer.switchboard.api.v1.SettingType$Bool.accepts(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$Bool.describe() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$Bool.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$Bool.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$Bool.parse(com.google.gson.JsonElement) : java.lang.Boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$Bool.toJson(java.lang.Boolean) : com.google.gson.JsonElement
+method com.aetherianartificer.switchboard.api.v1.SettingType$Bool.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.accepts(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.describe() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.options() : java.util.List<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.parse(com.google.gson.JsonElement) : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.toJson(java.lang.String) : com.google.gson.JsonElement
+method com.aetherianartificer.switchboard.api.v1.SettingType$Choice.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.accepts(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.describe() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.max() : double
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.min() : double
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.parse(com.google.gson.JsonElement) : java.lang.Double
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.toJson(java.lang.Double) : com.google.gson.JsonElement
+method com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.accepts(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.describe() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.ids() : java.util.List<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.parse(com.google.gson.JsonElement) : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.source() : com.aetherianartificer.switchboard.api.v1.Choices
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.toJson(java.lang.String) : com.google.gson.JsonElement
+method com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.accepts(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.describe() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.max() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.min() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.parse(com.google.gson.JsonElement) : java.lang.Integer
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.toJson(java.lang.Integer) : com.google.gson.JsonElement
+method com.aetherianartificer.switchboard.api.v1.SettingType$IntRange.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.accepts(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.describe() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.maxLength() : int
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.parse(com.google.gson.JsonElement) : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.toJson(java.lang.String) : com.google.gson.JsonElement
+method com.aetherianartificer.switchboard.api.v1.SettingType$Text.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingType.accepts(java.lang.Object) : boolean [abstract]
+method com.aetherianartificer.switchboard.api.v1.SettingType.bool() : com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.Boolean> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingType.choice(com.aetherianartificer.switchboard.api.v1.Choices) : com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.String> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingType.choice(java.lang.String[]) : com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.String> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingType.decimal(double, double) : com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.Double> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingType.describe() : java.lang.String [abstract]
+method com.aetherianartificer.switchboard.api.v1.SettingType.integer(int, int) : com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.Integer> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingType.parse(com.google.gson.JsonElement) : T [abstract]
+method com.aetherianartificer.switchboard.api.v1.SettingType.text(int) : com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.String> [static]
+method com.aetherianartificer.switchboard.api.v1.SettingType.toJson(T) : com.google.gson.JsonElement [abstract]
+method com.aetherianartificer.switchboard.api.v1.SettingView.get(com.aetherianartificer.switchboard.api.v1.SettingKey<T>) : T [abstract]
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.after(java.lang.String[]) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.before(java.lang.String[]) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.build() : com.aetherianartificer.switchboard.api.v1.Stage
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.description(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.icon(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.onSave(java.lang.Runnable) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.page(com.aetherianartificer.switchboard.api.v1.Page) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.rank(int) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.settings(com.aetherianartificer.switchboard.api.v1.SettingKey<?>[]) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.style(java.lang.String, java.util.Map<com.aetherianartificer.switchboard.api.v1.SettingKey<?>, java.lang.Object>) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.tab(com.aetherianartificer.switchboard.api.v1.Page) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.title(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage$Builder.topic(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Stage$Builder
+method com.aetherianartificer.switchboard.api.v1.Stage.after() : java.util.Set<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.Stage.before() : java.util.Set<java.lang.String>
+method com.aetherianartificer.switchboard.api.v1.Stage.builder(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Stage$Builder [static]
+method com.aetherianartificer.switchboard.api.v1.Stage.descriptionKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Stage.hasPages() : boolean
+method com.aetherianartificer.switchboard.api.v1.Stage.icon() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Stage.id() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Stage.onSave() : java.lang.Runnable
+method com.aetherianartificer.switchboard.api.v1.Stage.page(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Page
+method com.aetherianartificer.switchboard.api.v1.Stage.pages() : java.util.List<com.aetherianartificer.switchboard.api.v1.Page>
+method com.aetherianartificer.switchboard.api.v1.Stage.rank() : int
+method com.aetherianartificer.switchboard.api.v1.Stage.settings() : java.util.List<com.aetherianartificer.switchboard.api.v1.SettingKey<?>>
+method com.aetherianartificer.switchboard.api.v1.Stage.styles() : java.util.Map<java.lang.String, java.util.Map<com.aetherianartificer.switchboard.api.v1.SettingKey<?>, java.lang.Object>>
+method com.aetherianartificer.switchboard.api.v1.Stage.tabs() : java.util.List<com.aetherianartificer.switchboard.api.v1.Page>
+method com.aetherianartificer.switchboard.api.v1.Stage.titleKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Stage.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Stage.topic() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Switchboard$ChangeListener.changed(java.util.Set<java.lang.String>) : void [abstract]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.get(com.aetherianartificer.switchboard.api.v1.SettingKey<T>) : T [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.onChange(com.aetherianartificer.switchboard.api.v1.Switchboard$ChangeListener) : void [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.onWorldStart(java.util.function.Consumer<com.aetherianartificer.switchboard.api.v1.WorldSetup>) : void [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.openFor(java.util.UUID, java.lang.String) : boolean [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.openOver(java.util.function.Predicate<java.lang.Object>) : void [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.playerScreen(java.lang.String, java.lang.Object) : java.lang.Object [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.register(com.aetherianartificer.switchboard.api.v1.Stage) : void [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.registerPlayer(com.aetherianartificer.switchboard.api.v1.Stage) : void [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.requestOpen(java.lang.String) : void [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.view() : com.aetherianartificer.switchboard.api.v1.SettingView [static]
+method com.aetherianartificer.switchboard.api.v1.Switchboard.world() : java.util.Optional<com.aetherianartificer.switchboard.api.v1.WorldSetup> [static]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup$Result.valueOf(java.lang.String) : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [static]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup$Result.values() : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result[] [static]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup.isFirstLoad() : boolean [abstract]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup.isSetUp(java.lang.String) : boolean [abstract]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup.markSetUp(java.lang.String) : void [abstract]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup.reset(java.lang.String) : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [abstract]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup.set(java.lang.String, com.google.gson.JsonElement) : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [abstract]
+method com.aetherianartificer.switchboard.api.v1.WorldSetup.values() : java.util.Map<java.lang.String, com.google.gson.JsonElement> [abstract]
+type class com.aetherianartificer.switchboard.api.v1.PlayStyle [final]
+type class com.aetherianartificer.switchboard.api.v1.Ranks [final]
+type class com.aetherianartificer.switchboard.api.v1.SettingKey [final]
+type class com.aetherianartificer.switchboard.api.v1.Stage [final]
+type class com.aetherianartificer.switchboard.api.v1.Stage$Builder [final]
+type class com.aetherianartificer.switchboard.api.v1.Switchboard [final]
+type class com.aetherianartificer.switchboard.api.v1.Topics [final]
+type enum com.aetherianartificer.switchboard.api.v1.WorldSetup$Result
+type interface com.aetherianartificer.switchboard.api.v1.Choices
+type interface com.aetherianartificer.switchboard.api.v1.Condition
+type interface com.aetherianartificer.switchboard.api.v1.Element
+type interface com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown
+type interface com.aetherianartificer.switchboard.api.v1.Painter
+type interface com.aetherianartificer.switchboard.api.v1.Painter$Card
+type interface com.aetherianartificer.switchboard.api.v1.SettingType
+type interface com.aetherianartificer.switchboard.api.v1.SettingView
+type interface com.aetherianartificer.switchboard.api.v1.Switchboard$ChangeListener
+type interface com.aetherianartificer.switchboard.api.v1.WorldSetup
+type record com.aetherianartificer.switchboard.api.v1.Choices$Option
+type record com.aetherianartificer.switchboard.api.v1.Element$Action implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Cycle implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Dial implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Dropdown implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Field implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Gallery implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Level
+type record com.aetherianartificer.switchboard.api.v1.Element$Link implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Preview implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Segmented implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Slider implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Text implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Toggle implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Page
+type record com.aetherianartificer.switchboard.api.v1.Painter$Area
+type record com.aetherianartificer.switchboard.api.v1.SettingType$Bool implements com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.Boolean>
+type record com.aetherianartificer.switchboard.api.v1.SettingType$Choice implements com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.String>
+type record com.aetherianartificer.switchboard.api.v1.SettingType$DecimalRange implements com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.Double>
+type record com.aetherianartificer.switchboard.api.v1.SettingType$DynamicChoice implements com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.String>
+type record com.aetherianartificer.switchboard.api.v1.SettingType$IntRange implements com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.Integer>
+type record com.aetherianartificer.switchboard.api.v1.SettingType$Text implements com.aetherianartificer.switchboard.api.v1.SettingType<java.lang.String>
