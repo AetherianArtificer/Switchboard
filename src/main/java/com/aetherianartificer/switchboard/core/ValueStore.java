@@ -6,11 +6,12 @@ import com.aetherianartificer.switchboard.api.v1.Switchboard;
 import com.google.gson.JsonElement;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -20,7 +21,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class ValueStore {
     private ValueStore() {}
 
-    private static volatile Map<String, Object> typed = Map.of();
+    /** A value in effect and the registered key that parsed it. */
+    private record Entry(SettingKey<?> key, Object value) {}
+
+    private static volatile Map<String, Entry> typed = Map.of();
     private static volatile Map<String, JsonElement> json = Map.of();
     private static final List<Switchboard.ChangeListener> LISTENERS = new CopyOnWriteArrayList<>();
 
@@ -28,8 +32,12 @@ public final class ValueStore {
 
     @SuppressWarnings("unchecked")
     public static <T> T get(SettingKey<T> key) {
-        Object value = typed.get(key.id());
-        return value != null && key.type().accepts(value) ? (T) value : key.fallback();
+        Entry e = typed.get(key.id());
+        if (e == null) return key.fallback();
+        // The registered key parsed the value, so it fits that key and any of the same type; mods almost always
+        // pass the very key they registered. Only another type under the same id needs the full check.
+        if (e.key == key || e.key.type().equals(key.type())) return (T) e.value;
+        return key.type().accepts(e.value) ? (T) e.value : key.fallback();
     }
 
     /** The overrides in effect, as JSON, by id. */
@@ -46,26 +54,41 @@ public final class ValueStore {
      * whose value changed, if any did. Returns those ids.
      */
     public static Set<String> apply(SettingRegistry registry, Map<String, JsonElement> overrides) {
-        Map<String, Object> nextTyped = new LinkedHashMap<>();
+        Map<String, Entry> nextTyped = new HashMap<>(Math.max(16, overrides.size() * 2));
         Map<String, JsonElement> nextJson = new LinkedHashMap<>();
+        Map<String, Entry> before = typed;
+        Map<String, JsonElement> beforeJson = json;
         overrides.forEach((id, value) -> {
-            Object parsed = registry.parse(id, value);
+            SettingKey<?> key = registry.key(id);
+            if (key == null) return;
+            // Most of a sync is values that did not move: keep what was parsed from the same JSON for the same key.
+            Entry kept = before.get(id);
+            if (kept != null && kept.key == key && value.equals(beforeJson.get(id))) {
+                nextTyped.put(id, kept);
+                nextJson.put(id, value);
+                return;
+            }
+            Object parsed = key.type().parse(value);
             if (parsed == null) return;
-            nextTyped.put(id, parsed);
+            nextTyped.put(id, new Entry(key, parsed));
             nextJson.put(id, value);
         });
-        Set<String> changed = new TreeSet<>();
-        Map<String, Object> before = typed;
-        for (String id : before.keySet()) if (!before.get(id).equals(nextTyped.get(id))) changed.add(id);
-        for (String id : nextTyped.keySet()) if (!nextTyped.get(id).equals(before.get(id))) changed.add(id);
-        typed = Collections.unmodifiableMap(nextTyped);
+        Set<String> changed = new HashSet<>();
+        before.forEach((id, e) -> {
+            Entry next = nextTyped.get(id);
+            if (next == null || !e.value.equals(next.value)) changed.add(id);
+        });
+        nextTyped.forEach((id, e) -> {
+            if (!before.containsKey(id)) changed.add(id);
+        });
+        typed = nextTyped; // never changed after this; the volatile write publishes it
         json = Collections.unmodifiableMap(nextJson);
         if (!changed.isEmpty()) notifyListeners(Collections.unmodifiableSet(changed));
         return changed;
     }
 
     public static void clear() {
-        Set<String> changed = new TreeSet<>(typed.keySet());
+        Set<String> changed = new HashSet<>(typed.keySet());
         typed = Map.of();
         json = Map.of();
         if (!changed.isEmpty()) notifyListeners(Collections.unmodifiableSet(changed));

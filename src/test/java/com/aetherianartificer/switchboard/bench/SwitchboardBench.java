@@ -190,10 +190,19 @@ class SwitchboardBench {
             time("play", "get: player setting", count, () -> Switchboard.get(UI_SCALE));
 
             // Starting a world and keeping clients in sync.
-            time("load", "order stages + build registry", count, () -> SettingRegistry.build(StageOrder.sort(w.stages).order()).registry().all().size());
+            time("load", "order stages", count, () -> StageOrder.sort(w.stages).order().size());
+            time("load", "build setting registry", count, () -> SettingRegistry.build(w.ordered).registry().all().size());
             time("load", "apply values in effect", count, () -> {
                 ValueStore.clear();
                 return ValueStore.apply(w.registry, w.effective).size();
+            });
+            ValueStore.apply(w.registry, w.effective);
+            Map<String, JsonElement> moved = new LinkedHashMap<>(w.effective);
+            boolean[] toggle = {false};
+            time("load", "re-apply after one change (a save)", count, () -> {
+                toggle[0] = !toggle[0];
+                moved.put(last.flag().id(), new JsonPrimitive(toggle[0]));
+                return ValueStore.apply(w.registry, moved).size();
             });
             String open = Wire.encode(new Wire.Open(true, w.world, w.pack, w.locked, w.ordered.stream().map(Stage::id).toList(), null, null));
             time("load", "wizard packet: encode + decode", count, () -> Wire.decodeOpen(Wire.encode(new Wire.Open(true, w.world, w.pack,
@@ -222,7 +231,10 @@ class SwitchboardBench {
                 return draft.changed().size();
             });
             time("wizard", "play style check", count, () -> java.util.Objects.hashCode(Styles.current(draft, styles)));
-            time("wizard", "search keystroke", count, () -> SettingSearch.find(steps, "amount 3", SettingKey::path, Stage::id, 60).size());
+            time("wizard", "search: index (once a wizard)", count, () -> SettingSearch.index(steps, SettingKey::path, Stage::id).hashCode());
+            var index = SettingSearch.index(steps, SettingKey::path, Stage::id);
+            time("wizard", "search keystroke (few hits)", count, () -> SettingSearch.find(index, "amount_3 " + last.stage().id(), 60).size());
+            time("wizard", "search keystroke (no hits)", count, () -> SettingSearch.find(index, "nothing matches", 60).size());
         }
         ValueStore.clear();
         report();

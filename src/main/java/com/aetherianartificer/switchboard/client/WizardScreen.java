@@ -98,6 +98,15 @@ public class WizardScreen extends MenuBackgroundScreen {
     private RowList list;
     /** The footer button Enter presses: Continue, Next, Finish or Done. */
     private Button primary;
+    /** The stage that owns each setting in this wizard, for the side list's counts and Review. */
+    private final Map<String, String> owners = new java.util.HashMap<>();
+    /** Per-step change counts for the side list, worked out again only when the draft changes. */
+    private int[] counts;
+    private int countsVersion = -1;
+    /** Whether any mod has an icon: textures don't come and go while the wizard is open. */
+    private Boolean iconSlot;
+    /** Search text of every setting, made on the first keystroke. */
+    private com.aetherianartificer.switchboard.core.SettingSearch.Index searchIndex;
     private Screen returnTo;
     private boolean dirty;
     private String shownAt = "";
@@ -131,6 +140,8 @@ public class WizardScreen extends MenuBackgroundScreen {
         List<Stage> stages = new ArrayList<>();
         for (Flow.Step step : session.steps()) if (step.stage() != null) stages.add(step.stage());
         this.styles = Styles.merged(stages);
+        // The first step to list a setting owns it, as the side list counts it.
+        for (Stage stage : stages) for (SettingKey<?> key : stage.settings()) owners.putIfAbsent(key.id(), stage.id());
         draft.onChange(() -> dirty = true);
     }
 
@@ -794,11 +805,8 @@ public class WizardScreen extends MenuBackgroundScreen {
 
     /** The first stage in this wizard that declares the setting: the one that shows it editable. */
     private String ownerIn(String id) {
-        for (Flow.Step step : session.steps()) {
-            if (step.stage() == null) continue;
-            for (SettingKey<?> key : step.stage().settings()) if (key.id().equals(id)) return step.stage().id();
-        }
-        return draft.registry().owner(id);
+        String owner = owners.get(id);
+        return owner != null ? owner : draft.registry().owner(id);
     }
 
     // ---- Footer and navigation
@@ -1024,7 +1032,9 @@ public class WizardScreen extends MenuBackgroundScreen {
 
     /** How many settings each step's mod has changed in this wizard; Review holds the total. */
     private int[] changeCounts() {
-        int[] counts = new int[session.steps().size()];
+        if (counts != null && countsVersion == draft.version()) return counts;
+        countsVersion = draft.version();
+        counts = new int[session.steps().size()];
         int total = 0;
         for (String id : draft.changed()) {
             String owner = ownerIn(id);
@@ -1061,7 +1071,8 @@ public class WizardScreen extends MenuBackgroundScreen {
         int total = session.steps().size();
         if (!player) drawProgress(g, total);
         int[] counts = changeCounts();
-        boolean iconSlot = Icons.any(session.steps().stream().map(Flow.Step::stage).toList());
+        if (this.iconSlot == null) this.iconSlot = Icons.any(session.steps().stream().map(Flow.Step::stage).toList());
+        boolean iconSlot = this.iconSlot;
         if (searching()) {
             drawHits(g, mouseX, mouseY);
             return;
@@ -1146,8 +1157,11 @@ public class WizardScreen extends MenuBackgroundScreen {
     private void findHits() {
         hits.clear();
         if (!searching()) return;
-        hits.addAll(com.aetherianartificer.switchboard.core.SettingSearch.find(session.steps(), query,
-                key -> Labels.setting(key).getString(), stage -> Labels.stage(stage).getString(), 60));
+        if (searchIndex == null) {
+            searchIndex = com.aetherianartificer.switchboard.core.SettingSearch.index(session.steps(),
+                    key -> Labels.setting(key).getString(), stage -> Labels.stage(stage).getString());
+        }
+        hits.addAll(com.aetherianartificer.switchboard.core.SettingSearch.find(searchIndex, query, 60));
     }
 
     private int hitAt(double mouseX, double mouseY) {

@@ -29,12 +29,18 @@ public final class SettingKey<T> {
     /** Set for a player's own setting. */
     private final T playerDefault;
     private final Consumer<T> writer;
+    /** A fixed base value, checked once when the key was made, so reading it costs nothing; null when read each time. */
+    private final T constant;
 
     private SettingKey(String id, SettingType<T> type, Supplier<T> fallback) {
-        this(id, type, fallback, null, null);
+        this(id, type, fallback, null, null, null);
     }
 
     private SettingKey(String id, SettingType<T> type, Supplier<T> fallback, T playerDefault, Consumer<T> writer) {
+        this(id, type, fallback, playerDefault, writer, null);
+    }
+
+    private SettingKey(String id, SettingType<T> type, Supplier<T> fallback, T playerDefault, Consumer<T> writer, T constant) {
         int colon = id.indexOf(':');
         if (colon <= 0 || colon == id.length() - 1) throw new IllegalArgumentException("setting id must be namespace:path, got " + id);
         this.namespace = id.substring(0, colon);
@@ -47,6 +53,7 @@ public final class SettingKey<T> {
         this.fallback = Objects.requireNonNull(fallback, "fallback");
         this.playerDefault = playerDefault;
         this.writer = writer;
+        this.constant = constant;
         if (writer != null && SHARED.equals(namespace)) throw new IllegalArgumentException(id + ": a player's setting can't be shared");
     }
 
@@ -83,7 +90,7 @@ public final class SettingKey<T> {
     /** A setting whose base value is fixed. */
     public static <T> SettingKey<T> of(String id, SettingType<T> type, T defaultValue) {
         requireAccepted(id, type, defaultValue);
-        return new SettingKey<>(id, type, () -> defaultValue);
+        return new SettingKey<>(id, type, () -> defaultValue, null, null, defaultValue);
     }
 
     /** A setting whose base value is read each time, typically from the mod's config file. */
@@ -117,6 +124,7 @@ public final class SettingKey<T> {
 
     /** The base value. A source that throws (a config not loaded yet) or answers nonsense gives null, or a player setting's default. */
     public T fallback() {
+        if (constant != null) return constant;
         try {
             T value = fallback.get();
             return value != null && type.accepts(value) ? value : playerDefault;

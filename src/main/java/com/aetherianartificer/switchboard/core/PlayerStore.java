@@ -18,12 +18,18 @@ public final class PlayerStore {
     private PlayerStore() {}
 
     private static final Map<String, JsonElement> VALUES = new TreeMap<>();
+    /** Parsed values, by id, with the type that parsed them: a player setting can be read every frame. */
+    private static final Map<String, Parsed> PARSED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Parsed MISSING = new Parsed(null, null);
+
+    private record Parsed(SettingType<?> type, Object value) {}
     private static Path file;
     private static boolean dirty;
 
     public static synchronized void load(Path from) {
         file = from;
         VALUES.clear();
+        PARSED.clear();
         dirty = false;
         if (!Files.isRegularFile(from)) return;
         try {
@@ -35,12 +41,24 @@ public final class PlayerStore {
     }
 
     /** The stored value, or null when there is none or it no longer fits. */
-    public static synchronized <T> T get(String id, SettingType<T> type) {
-        JsonElement json = VALUES.get(id);
-        return json == null ? null : type.parse(json);
+    @SuppressWarnings("unchecked")
+    public static <T> T get(String id, SettingType<T> type) {
+        Parsed hit = PARSED.get(id);
+        if (hit != null && (hit == MISSING || hit.type.equals(type))) return hit == MISSING ? null : (T) hit.value;
+        synchronized (PlayerStore.class) {
+            JsonElement json = VALUES.get(id);
+            if (json == null) {
+                PARSED.put(id, MISSING);
+                return null;
+            }
+            T value = type.parse(json);
+            if (value != null) PARSED.put(id, new Parsed(type, value));
+            return value;
+        }
     }
 
     public static synchronized void put(String id, JsonElement value) {
+        PARSED.remove(id);
         if (!value.equals(VALUES.put(id, value))) dirty = true;
     }
 

@@ -7,8 +7,11 @@ import com.google.gson.JsonElement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.Map;
 
 /**
@@ -19,21 +22,26 @@ import java.util.Map;
  * link back. A later declaration with a different type is dropped with a warning.</p>
  */
 public final class SettingRegistry {
-    public static final SettingRegistry EMPTY = new SettingRegistry(Map.of(), Map.of());
+    public static final SettingRegistry EMPTY = new SettingRegistry(Map.of(), Map.of(), Map.of());
 
     private final Map<String, SettingKey<?>> keys;
-    private final Map<String, List<String>> users;
+    /** The stage that declared each setting first. */
+    private final Map<String, String> owners;
+    /** Every stage that declares a setting, owner first, kept only for settings declared more than once. */
+    private final Map<String, List<String>> shared;
 
-    private SettingRegistry(Map<String, SettingKey<?>> keys, Map<String, List<String>> users) {
+    private SettingRegistry(Map<String, SettingKey<?>> keys, Map<String, String> owners, Map<String, List<String>> shared) {
         this.keys = keys;
-        this.users = users;
+        this.owners = owners;
+        this.shared = shared;
     }
 
     public record Result(SettingRegistry registry, List<String> warnings) {}
 
     public static Result build(List<Stage> ordered) {
         Map<String, SettingKey<?>> keys = new LinkedHashMap<>();
-        Map<String, List<String>> users = new LinkedHashMap<>();
+        Map<String, String> owners = new HashMap<>();
+        Map<String, Set<String>> shared = new LinkedHashMap<>();
         List<String> warnings = new ArrayList<>();
         for (Stage stage : ordered) {
             for (SettingKey<?> key : stage.settings()) {
@@ -41,21 +49,23 @@ public final class SettingRegistry {
                     warnings.add(stage.id() + " declares " + key.id() + ", outside its own namespace; ignored");
                     continue;
                 }
-                SettingKey<?> existing = keys.get(key.id());
+                SettingKey<?> existing = keys.putIfAbsent(key.id(), key);
                 if (existing == null) {
-                    keys.put(key.id(), key);
-                    users.put(key.id(), new ArrayList<>(List.of(stage.id())));
+                    owners.put(key.id(), stage.id());
                 } else if (!existing.type().equals(key.type())) {
                     warnings.add(stage.id() + " declares " + key.id() + " as " + key.type().describe() + " but "
-                            + users.get(key.id()).get(0) + " declared it as " + existing.type().describe() + "; ignored");
-                } else if (!users.get(key.id()).contains(stage.id())) {
-                    users.get(key.id()).add(stage.id());
+                            + owners.get(key.id()) + " declared it as " + existing.type().describe() + "; ignored");
+                } else {
+                    String owner = owners.get(key.id());
+                    if (!owner.equals(stage.id())) {
+                        shared.computeIfAbsent(key.id(), id -> new LinkedHashSet<>(List.of(owner))).add(stage.id());
+                    }
                 }
             }
         }
-        Map<String, List<String>> frozen = new LinkedHashMap<>();
-        users.forEach((id, list) -> frozen.put(id, List.copyOf(list)));
-        return new Result(new SettingRegistry(Collections.unmodifiableMap(keys), Collections.unmodifiableMap(frozen)), List.copyOf(warnings));
+        Map<String, List<String>> frozen = new HashMap<>();
+        shared.forEach((id, set) -> frozen.put(id, List.copyOf(set)));
+        return new Result(new SettingRegistry(Collections.unmodifiableMap(keys), owners, frozen), List.copyOf(warnings));
     }
 
     /** The key with this id, or null. */
@@ -73,13 +83,15 @@ public final class SettingRegistry {
 
     /** The stage that shows this setting editable, or null when unknown. */
     public String owner(String id) {
-        List<String> list = users.get(id);
-        return list == null ? null : list.get(0);
+        return owners.get(id);
     }
 
     /** Every stage that declares this setting, owner first. */
     public List<String> users(String id) {
-        return users.getOrDefault(id, List.of());
+        List<String> many = shared.get(id);
+        if (many != null) return many;
+        String owner = owners.get(id);
+        return owner == null ? List.of() : List.of(owner);
     }
 
     /** The typed value of {@code json} for this setting, or null when the id is unknown or the value does not fit. */

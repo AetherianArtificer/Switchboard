@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -25,11 +26,30 @@ public final class Locate {
 
     private record Path(int tab, List<String> pages) {}
 
+    /** Every setting's spot, worked out once per stage: stages never change after they are built. */
+    private static final Map<Stage, Map<String, Spot>> SPOTS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
     /** Where the setting with this id shows, or null when no page of the stage shows it. */
     public static Spot find(Stage stage, String settingId) {
+        return SPOTS.computeIfAbsent(stage, Locate::all).get(settingId);
+    }
+
+    /** Whether some page of the stage shows this setting. */
+    public static boolean shown(Stage stage, String settingId) {
+        return find(stage, settingId) != null;
+    }
+
+    /**
+     * One walk of the stage's pages, breadth first, so the shortest way in wins: the tabs themselves, then one
+     * page deep, and so on. A setting keeps the first spot it is found at.
+     */
+    private static Map<String, Spot> all(Stage stage) {
+        Map<String, Spot> out = new java.util.HashMap<>();
         List<Page> tabs = stage.tabs();
-        // Breadth first, so the shortest way in wins: the tab itself, then one page deep, and so on.
-        for (int t = 0; t < tabs.size(); t++) if (shows(tabs.get(t), settingId)) return new Spot(t, List.of());
+        for (int t = 0; t < tabs.size(); t++) {
+            Spot spot = new Spot(t, List.of());
+            for (String id : shownIds(tabs.get(t))) out.putIfAbsent(id, spot);
+        }
         Deque<Path> queue = new ArrayDeque<>();
         Set<String> seen = new HashSet<>();
         for (int t = 0; t < tabs.size(); t++) {
@@ -45,24 +65,27 @@ public final class Locate {
                 if (page == null || !seen.add(next)) continue;
                 List<String> pages = new ArrayList<>(path.pages());
                 pages.add(next);
-                if (shows(page, settingId)) return new Spot(path.tab(), List.copyOf(pages));
+                Spot spot = new Spot(path.tab(), List.copyOf(pages));
+                for (String id : shownIds(page)) out.putIfAbsent(id, spot);
                 queue.add(new Path(path.tab(), pages));
             }
         }
-        return null;
+        return out;
     }
 
-    private static boolean shows(Page page, String id) {
+    /** The settings a page shows: its controls first, then what its dials set. */
+    private static List<String> shownIds(Page page) {
+        List<String> out = new ArrayList<>();
         for (Element e : page.elements()) {
             SettingKey<?> key = Element.settingOf(e);
-            if (key != null && key.id().equals(id)) return true;
+            if (key != null) out.add(key.id());
         }
         for (Element e : page.elements()) {
             if (e instanceof Element.Dial d) {
-                for (Element.Level level : d.levels()) for (SettingKey<?> key : level.values().keySet()) if (key.id().equals(id)) return true;
+                for (Element.Level level : d.levels()) for (SettingKey<?> key : level.values().keySet()) out.add(key.id());
             }
         }
-        return false;
+        return out;
     }
 
     private static List<String> links(Page page) {

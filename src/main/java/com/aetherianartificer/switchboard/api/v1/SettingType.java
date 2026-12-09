@@ -146,8 +146,16 @@ public interface SettingType<T> {
         @Override
         public boolean accepts(Object value) {
             if (!(value instanceof String s) || s.isBlank() || s.length() > 200) return false;
-            java.util.List<String> ids = ids();
-            return ids.isEmpty() || ids.contains(s);
+            // Walks the options as they come, without building a list of ids: this runs on reads.
+            java.util.List<Choices.Option> options;
+            try {
+                options = source.options();
+            } catch (RuntimeException | LinkageError notReady) {
+                return true;
+            }
+            if (options == null || options.isEmpty()) return true;
+            for (Choices.Option option : options) if (option != null && s.equals(option.id())) return true;
+            return false;
         }
     }
 

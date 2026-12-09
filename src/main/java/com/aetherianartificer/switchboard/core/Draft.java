@@ -37,7 +37,11 @@ public final class Draft implements SettingView {
     private final Map<String, Object> baselineValues = new HashMap<>();
     /** Bumped on every change, so callers can keep what they worked out from the draft until it moves. */
     private int version;
-    private Set<String> changed;
+    /** Ids whose value in effect differs from the opening one, kept up to date one touched id at a time. */
+    private TreeSet<String> changedIds;
+    /** Ids changed since {@link #changedIds} was last brought up to date. */
+    private final Set<String> touched = new java.util.HashSet<>();
+    private Set<String> changedView;
     private static final Object NONE = new Object();
 
     public Draft(SettingRegistry registry, Map<String, JsonElement> world, Map<String, JsonElement> pack, Set<String> locked) {
@@ -150,7 +154,7 @@ public final class Draft implements SettingView {
             put(id, toJson(key, key.playerDefault()));
             return;
         }
-        if (world.remove(id) != null) fireChanged();
+        if (world.remove(id) != null) fireChanged(id);
     }
 
     /** Puts a setting back the way it was when the draft opened: the Review step's undo. */
@@ -158,7 +162,7 @@ public final class Draft implements SettingView {
         if (locked.contains(id)) return;
         JsonElement before = openingWorld.get(id);
         JsonElement now = before == null ? world.remove(id) : world.put(id, before);
-        if (!Objects.equals(before, now)) fireChanged();
+        if (!Objects.equals(before, now)) fireChanged(id);
     }
 
     /** Puts every setting back the way it was when the draft opened. */
@@ -166,7 +170,9 @@ public final class Draft implements SettingView {
         if (world.equals(openingWorld)) return;
         world.clear();
         world.putAll(openingWorld);
-        fireChanged();
+        changedIds = null;
+        values.clear();
+        fireChanged(null);
     }
 
     /** Sets every value of a dial level. Locked values are skipped. */
@@ -181,9 +187,10 @@ public final class Draft implements SettingView {
             String id = e.getKey().id();
             if (!registry.isKnown(id) || locked.contains(id)) continue;
             world.put(id, toJson(e.getKey(), e.getValue()));
+            touch(id);
             any = true;
         }
-        if (any) fireChanged();
+        if (any) fireChanged(null);
     }
 
     public boolean isLocked(Element.Dial dial) {
@@ -198,19 +205,30 @@ public final class Draft implements SettingView {
 
     /** Ids whose value in effect differs from when the draft was opened, for the Review step. */
     public Set<String> changed() {
-        if (changed != null) return changed;
-        Set<String> out = new TreeSet<>();
+        if (changedView != null) return changedView;
         // By value, so writing a setting's default (as a play style does) is not a change.
-        for (SettingKey<?> key : registry.all()) {
-            if (!Objects.equals(value(key.id()), baselineValue(key.id()))) out.add(key.id());
+        if (changedIds == null) {
+            changedIds = new TreeSet<>();
+            for (SettingKey<?> key : registry.all()) if (differs(key.id())) changedIds.add(key.id());
+        } else {
+            // Only what was touched since last time can have moved.
+            for (String id : touched) {
+                if (registry.isKnown(id) && differs(id)) changedIds.add(id);
+                else changedIds.remove(id);
+            }
         }
-        changed = Collections.unmodifiableSet(out);
-        return changed;
+        touched.clear();
+        changedView = Collections.unmodifiableSet(new TreeSet<>(changedIds));
+        return changedView;
+    }
+
+    private boolean differs(String id) {
+        return !Objects.equals(value(id), baselineValue(id));
     }
 
     private Result put(String id, JsonElement json) {
         JsonElement before = world.put(id, json);
-        if (!json.equals(before)) fireChanged();
+        if (!json.equals(before)) fireChanged(id);
         return Result.OK;
     }
 
@@ -219,10 +237,17 @@ public final class Draft implements SettingView {
         return key.type().toJson((T) value);
     }
 
-    private void fireChanged() {
+    /** Forgets what is cached about this id (a value in effect only depends on its own id). */
+    private void touch(String id) {
+        values.remove(id);
+        touched.add(id);
+    }
+
+    /** One change notice, after {@code id} (or, when null, the ids already touched) changed. */
+    private void fireChanged(String id) {
+        if (id != null) touch(id);
         version++;
-        values.clear();
-        changed = null;
+        changedView = null;
         for (Runnable listener : listeners) listener.run();
     }
 }
