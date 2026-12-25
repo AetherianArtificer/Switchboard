@@ -169,6 +169,14 @@ abstract class PickWidget extends AbstractWidget implements Refocus {
             return columns;
         }
 
+        private int clipTop=Integer.MIN_VALUE, clipBottom=Integer.MAX_VALUE;
+        void clip(int top,int bottom) { clipTop=top; clipBottom=bottom; }
+        int reveal() {
+            if (selected<0) return 0;
+            int y=cardY(selected);
+            return y<clipTop ? y-clipTop : Math.max(0,y+cardHeight-clipBottom);
+        }
+
         private int cardX(int i) {
             return getX() + (i % columns) * (cardWidth + GAP);
         }
@@ -179,10 +187,11 @@ abstract class PickWidget extends AbstractWidget implements Refocus {
 
         @Override
         int at(double mouseX, double mouseY) {
-            for (int i = 0; i < data.size(); i++) {
-                if (mouseX >= cardX(i) && mouseX < cardX(i) + cardWidth && mouseY >= cardY(i) && mouseY < cardY(i) + cardHeight) return i;
-            }
-            return -1;
+            if (mouseY<clipTop || mouseY>=clipBottom || mouseX<getX() || mouseY<getY()) return -1;
+            int col=(int)(mouseX-getX())/(cardWidth+GAP);
+            int row=(int)(mouseY-getY())/(cardHeight+GAP);
+            int i=row*columns+col;
+            return col<columns && i<data.size() && mouseX<cardX(i)+cardWidth && mouseY<cardY(i)+cardHeight ? i : -1;
         }
 
         @Override
@@ -193,6 +202,8 @@ abstract class PickWidget extends AbstractWidget implements Refocus {
                 Choices.Option option = data.get(i);
                 int x = cardX(i);
                 int y = cardY(i);
+                if (y>=clipBottom) break;
+                if (y+cardHeight<=clipTop) continue;
                 boolean on = i == selected;
                 int line = on ? (isFocused() ? 0xFFFFFFFF : 0xFF5FD35F) : i == hover ? 0xFFC0C0C0 : 0xFF000000;
                 g.fill(x, y, x + cardWidth, y + cardHeight, line);

@@ -198,6 +198,9 @@ method com.aetherianartificer.switchboard.api.v1.Painter$Area.y() : int
 method com.aetherianartificer.switchboard.api.v1.Painter$Card.paint(java.lang.Object, com.aetherianartificer.switchboard.api.v1.Painter$Area, java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingView) : void [abstract]
 method com.aetherianartificer.switchboard.api.v1.Painter.paint(java.lang.Object, com.aetherianartificer.switchboard.api.v1.Painter$Area, com.aetherianartificer.switchboard.api.v1.SettingView) : void [abstract]
 method com.aetherianartificer.switchboard.api.v1.PlayStyle.nameKey(java.lang.String) : java.lang.String [static]
+method com.aetherianartificer.switchboard.api.v1.PlayerThemes.current() : java.lang.String [static]
+method com.aetherianartificer.switchboard.api.v1.PlayerThemes.register(java.lang.String, com.aetherianartificer.switchboard.api.v1.Choices) : void [static]
+method com.aetherianartificer.switchboard.api.v1.PlayerThemes.register(java.lang.String, com.aetherianartificer.switchboard.api.v1.Choices, com.aetherianartificer.switchboard.api.v1.Painter$Card) : void [static]
 method com.aetherianartificer.switchboard.api.v1.SettingKey.backedBy(java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingType<T>, java.util.function.Supplier<T>) : com.aetherianartificer.switchboard.api.v1.SettingKey<T> [static]
 method com.aetherianartificer.switchboard.api.v1.SettingKey.equals(java.lang.Object) : boolean
 method com.aetherianartificer.switchboard.api.v1.SettingKey.fallback() : T
@@ -328,6 +331,7 @@ method com.aetherianartificer.switchboard.api.v1.WorldSetup.reset(java.lang.Stri
 method com.aetherianartificer.switchboard.api.v1.WorldSetup.set(java.lang.String, com.google.gson.JsonElement) : com.aetherianartificer.switchboard.api.v1.WorldSetup$Result [abstract]
 method com.aetherianartificer.switchboard.api.v1.WorldSetup.values() : java.util.Map<java.lang.String, com.google.gson.JsonElement> [abstract]
 type class com.aetherianartificer.switchboard.api.v1.PlayStyle [final]
+type class com.aetherianartificer.switchboard.api.v1.PlayerThemes [final]
 type class com.aetherianartificer.switchboard.api.v1.Ranks [final]
 type class com.aetherianartificer.switchboard.api.v1.SettingKey [final]
 type class com.aetherianartificer.switchboard.api.v1.Stage [final]

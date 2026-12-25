@@ -108,6 +108,29 @@ final class PagePanel extends AbstractContainerEventHandler implements Renderabl
         else if (w.getY() + w.getHeight() > bottom && w.getHeight() <= bottom - top) setScroll(scroll + w.getY() + w.getHeight() - bottom);
     }
 
+    @Override
+    public boolean keyPressed(int key,int scan,int mods) {
+        if (!super.keyPressed(key,scan,mods)) return false;
+        if (getFocused() instanceof PickWidget.Gallery gallery) setScroll(scroll+gallery.reveal());
+        return true;
+    }
+
+    // Hover changes only the pinned picture. Clicking or using the keyboard edits the draft.
+    com.aetherianartificer.switchboard.api.v1.SettingView preview(
+            com.aetherianartificer.switchboard.api.v1.SettingView draft,int mx,int my) {
+        for (var child:children) if (child instanceof PickWidget.Gallery gallery && gallery.active && gallery.visible) {
+            int index=gallery.at(mx,my);
+            if (index<0) continue;
+            return new com.aetherianartificer.switchboard.api.v1.SettingView() {
+                @Override @SuppressWarnings("unchecked")
+                public <T> T get(com.aetherianartificer.switchboard.api.v1.SettingKey<T> key) {
+                    return key.id().equals(gallery.focusId()) ? (T)gallery.options.get(index) : draft.get(key);
+                }
+            };
+        }
+        return draft;
+    }
+
     double scroll() {
         return scroll;
     }
@@ -125,6 +148,7 @@ final class PagePanel extends AbstractContainerEventHandler implements Renderabl
         for (Entry e : entries) {
             for (int i = 0; i < e.widgets().size(); i++) {
                 AbstractWidget w = e.widgets().get(i);
+                if (w instanceof PickWidget.Gallery gallery) gallery.clip(top,bottom);
                 w.setX(left + e.xs().get(i));
                 w.setY(top + e.y() - (int) scroll);
             }
