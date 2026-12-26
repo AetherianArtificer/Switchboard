@@ -270,7 +270,13 @@ public class WizardScreen extends MenuBackgroundScreen {
         Element.Preview pinned = pinned(session.page());
         if (pinned != null) {
             int h = Math.min(pinned.height(), Math.max(16, (bottom - top) * 45 / 100));
-            addRenderableWidget(new PreviewWidget(left(), top, column, h, pinned, draft));
+            // Reserve space for the first gallery row and its captions at large GUI scales.
+            if (session.step().stage()!=null && session.step().stage().id().equals("appearance")) {
+                int cardHeight=Math.max(24,((column-8)/3)*9/16)+13;
+                h=Math.min(h,Math.max(32,bottom-top-cardHeight-PREVIEW_GAP-20));
+            }
+            var picture=addRenderableWidget(new PreviewWidget(left(), top, column, h, pinned, draft));
+            picture.panel=() -> panel;
             top += h + PREVIEW_GAP;
         }
         panel = new PagePanel(left(), column, top, bottom);

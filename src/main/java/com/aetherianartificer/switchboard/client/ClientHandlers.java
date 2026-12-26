@@ -57,7 +57,8 @@ public final class ClientHandlers {
     public static void onOpen(String json) {
         Wire.Open open = Wire.decodeOpen(json);
         Map<String, Stage> known = new HashMap<>();
-        for (Stage stage : Registrations.freeze()) known.put(stage.id(), stage);
+        // With the settings the server found at run time as ordinary rows.
+        for (Stage stage : com.aetherianartificer.switchboard.core.Expand.all(Registrations.freeze(), open.found())) known.put(stage.id(), stage);
         List<Stage> ordered = new ArrayList<>();
         for (String id : open.order()) {
             Stage stage = known.get(id);

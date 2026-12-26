@@ -1,4 +1,9 @@
 {
+  "switchboard.appearance.title": "Appearance",
+  "switchboard.appearance.help": "Choose a shared theme. Each mod can override it in its own settings. Automatic keeps each mod’s usual look.",
+  "switchboard.appearance.auto": "Automatic",
+  "switchboard.section.general": "General",
+  "appearance.switchboard.theme": "Shared theme",
   "switchboard.title": "World Setup",
   "switchboard.value": "%s: %s",
   "switchboard.player.title": "My Settings",

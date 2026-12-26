@@ -31,6 +31,9 @@ public final class SettingKey<T> {
     private final Consumer<T> writer;
     /** A fixed base value, checked once when the key was made, so reading it costs nothing; null when read each time. */
     private final T constant;
+    /** Set by {@link #named}: the translation key of its name, and the name shown when that has no translation. */
+    private final String labelKey;
+    private final String name;
 
     private SettingKey(String id, SettingType<T> type, Supplier<T> fallback) {
         this(id, type, fallback, null, null, null);
@@ -41,6 +44,13 @@ public final class SettingKey<T> {
     }
 
     private SettingKey(String id, SettingType<T> type, Supplier<T> fallback, T playerDefault, Consumer<T> writer, T constant) {
+        this(id, type, fallback, playerDefault, writer, constant, null, null);
+    }
+
+    private SettingKey(String id, SettingType<T> type, Supplier<T> fallback, T playerDefault, Consumer<T> writer, T constant,
+                       String labelKey, String name) {
+        this.labelKey = labelKey;
+        this.name = name;
         int colon = id.indexOf(':');
         if (colon <= 0 || colon == id.length() - 1) throw new IllegalArgumentException("setting id must be namespace:path, got " + id);
         this.namespace = id.substring(0, colon);
@@ -119,7 +129,22 @@ public final class SettingKey<T> {
      * and a choice's options are the key plus {@code .<option>}. A missing translation falls back to the path.
      */
     public String labelKey() {
+        if (labelKey != null) return labelKey;
         return isShared() ? "switchboard.shared." + path : namespace + ".switchboard." + path;
+    }
+
+    /**
+     * The same setting under a name of its own: {@code labelKey} replaces {@code <namespace>.switchboard.<path>}
+     * (its tooltip is {@code labelKey.tooltip}), and {@code name} shows when that has no translation. For settings
+     * named by data, such as those a {@link Found} lists. Either may be null to keep the usual one.
+     */
+    public SettingKey<T> named(String labelKey, String name) {
+        return new SettingKey<>(id, type, fallback, playerDefault, writer, constant, labelKey, name);
+    }
+
+    /** The name shown when its label has no translation, or null for a tidied path. */
+    public String name() {
+        return name;
     }
 
     /** The base value. A source that throws (a config not loaded yet) or answers nonsense gives null, or a player setting's default. */

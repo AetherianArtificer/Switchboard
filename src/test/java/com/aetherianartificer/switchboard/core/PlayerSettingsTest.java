@@ -45,6 +45,27 @@ class PlayerSettingsTest {
     }
 
     @Test
+    void sharedThemeIsFirstAndDoesNotOverwriteAModOverride() {
+        var calls=new java.util.concurrent.atomic.AtomicInteger();
+        com.aetherianartificer.switchboard.api.v1.PlayerThemes.register("mod", () -> {
+            calls.incrementAndGet();
+            return List.of(Choices.Option.of("mod:night"));
+        });
+        var session=PlayerSettings.open(null);
+        assertEquals("appearance",session.steps().get(0).stage().id());
+        @SuppressWarnings("unchecked")
+        var shared=(SettingKey<String>)session.draft().registry().key("appearance:theme");
+        session.draft().set(shared,"mod:night");
+        PlayerSettings.save(session);
+        PlayerStore.load(dir.resolve("player.json"));
+        int before=calls.get();
+        for (int frame=0;frame<500;frame++)
+            assertEquals("mod:night",com.aetherianartificer.switchboard.api.v1.PlayerThemes.current());
+        assertEquals(before,calls.get());
+        assertEquals("mod:gone",config.get());
+    }
+
+    @Test
     void storedSettingsSurviveARestart() {
         Session session = PlayerSettings.open("mod");
         session.draft().set(motion, false);

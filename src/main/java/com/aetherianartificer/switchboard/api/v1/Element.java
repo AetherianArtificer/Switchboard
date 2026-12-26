@@ -111,6 +111,19 @@ public sealed interface Element {
         public Action saving() { return new Action(id, labelKey, run, true, visible); }
     }
 
+    /**
+     * Settings found at run time ({@link Found}), one row each, shown where this element sits. The {@code id} names
+     * the spot within its stage, so the server and the wizard agree on what goes where.
+     */
+    record Found(String id, com.aetherianartificer.switchboard.api.v1.Found source, Condition visible) implements Element {
+        public Found {
+            if (id == null || !id.matches("[a-z0-9_.-]+")) throw new IllegalArgumentException("found settings need an id of [a-z0-9_.-]+, got " + id);
+            java.util.Objects.requireNonNull(source, "source");
+        }
+
+        public Found when(Condition c) { return new Found(id, source, c); }
+    }
+
     /** A line of explanation, by translation key. */
     record Text(String translationKey, Condition visible) implements Element {
         public Text when(Condition c) { return new Text(translationKey, c); }
@@ -174,6 +187,11 @@ public sealed interface Element {
     }
 
     static Text text(String translationKey) { return new Text(translationKey, Condition.ALWAYS); }
+
+    /** Settings found at run time, one row each; see {@link com.aetherianartificer.switchboard.api.v1.Found}. */
+    static Found found(String id, com.aetherianartificer.switchboard.api.v1.Found source) {
+        return new Found(id, source, Condition.ALWAYS);
+    }
     static Link link(String pageId, String labelKey) { return new Link(pageId, labelKey, Condition.ALWAYS); }
 
     static Dial dial(String id, String labelKey, String detailsPage, Level... levels) {

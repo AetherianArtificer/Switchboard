@@ -14,6 +14,7 @@ final class PreviewWidget extends AbstractWidget {
     private final Painter painter;
     private final SettingView view;
     private boolean broken;
+    java.util.function.Supplier<PagePanel> panel;
 
     PreviewWidget(int x, int y, int width, int height, Element.Preview preview, SettingView view) {
         super(x, y, width, height, Component.empty());
@@ -30,7 +31,7 @@ final class PreviewWidget extends AbstractWidget {
         g.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF2E3A46);
         if (broken) return;
         broken = !paint(g, x + 1, y + 1, width - 2, height - 2, () -> painter.paint(g,
-                new Painter.Area(x + 1, y + 1, width - 2, height - 2, mouseX, mouseY, partialTick), view));
+                new Painter.Area(x + 1, y + 1, width - 2, height - 2, mouseX, mouseY, partialTick), panel==null || panel.get()==null ? view : panel.get().preview(view,mouseX,mouseY)));
     }
 
     /** Runs a mod's painter clipped to its area, leaving the color and transform as they were. False when it threw. */
