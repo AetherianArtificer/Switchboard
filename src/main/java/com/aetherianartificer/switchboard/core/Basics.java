@@ -40,7 +40,7 @@ public final class Basics {
     }
 
     @SuppressWarnings("unchecked")
-    private static Element element(SettingKey<?> key) {
+    static Element element(SettingKey<?> key) {
         SettingType<?> type = key.type();
         if (type instanceof SettingType.Bool) return Element.toggle((SettingKey<Boolean>) key);
         if (type instanceof SettingType.Choice || type instanceof SettingType.DynamicChoice) return Element.cycle((SettingKey<String>) key);

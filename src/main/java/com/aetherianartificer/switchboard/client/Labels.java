@@ -24,7 +24,7 @@ final class Labels {
     }
 
     static Component setting(SettingKey<?> key) {
-        return of(key.labelKey(), key.path());
+        return key.name() != null ? named(key.labelKey(), key.name()) : of(key.labelKey(), key.path());
     }
 
     /** The tooltip of a setting, or null when it has none. */

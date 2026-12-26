@@ -8,6 +8,7 @@ ctor com.aetherianartificer.switchboard.api.v1.Element$Cycle(com.aetherianartifi
 ctor com.aetherianartificer.switchboard.api.v1.Element$Dial(java.lang.String, java.lang.String, java.util.List<com.aetherianartificer.switchboard.api.v1.Element$Level>, java.lang.String, com.aetherianartificer.switchboard.api.v1.Condition)
 ctor com.aetherianartificer.switchboard.api.v1.Element$Dropdown(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, com.aetherianartificer.switchboard.api.v1.Condition)
 ctor com.aetherianartificer.switchboard.api.v1.Element$Field(com.aetherianartificer.switchboard.api.v1.SettingKey<?>, com.aetherianartificer.switchboard.api.v1.Condition)
+ctor com.aetherianartificer.switchboard.api.v1.Element$Found(java.lang.String, com.aetherianartificer.switchboard.api.v1.Found, com.aetherianartificer.switchboard.api.v1.Condition)
 ctor com.aetherianartificer.switchboard.api.v1.Element$Gallery(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, int, com.aetherianartificer.switchboard.api.v1.Painter$Card, com.aetherianartificer.switchboard.api.v1.Condition)
 ctor com.aetherianartificer.switchboard.api.v1.Element$Gallery(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>, int, com.aetherianartificer.switchboard.api.v1.Painter$Card, com.aetherianartificer.switchboard.api.v1.Condition, com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown)
 ctor com.aetherianartificer.switchboard.api.v1.Element$Level(java.lang.String, java.util.Map<com.aetherianartificer.switchboard.api.v1.SettingKey<?>, java.lang.Object>)
@@ -107,6 +108,13 @@ method com.aetherianartificer.switchboard.api.v1.Element$Field.key() : com.aethe
 method com.aetherianartificer.switchboard.api.v1.Element$Field.toString() : java.lang.String
 method com.aetherianartificer.switchboard.api.v1.Element$Field.visible() : com.aetherianartificer.switchboard.api.v1.Condition
 method com.aetherianartificer.switchboard.api.v1.Element$Field.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Field
+method com.aetherianartificer.switchboard.api.v1.Element$Found.equals(java.lang.Object) : boolean
+method com.aetherianartificer.switchboard.api.v1.Element$Found.hashCode() : int
+method com.aetherianartificer.switchboard.api.v1.Element$Found.id() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Found.source() : com.aetherianartificer.switchboard.api.v1.Found
+method com.aetherianartificer.switchboard.api.v1.Element$Found.toString() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.Element$Found.visible() : com.aetherianartificer.switchboard.api.v1.Condition
+method com.aetherianartificer.switchboard.api.v1.Element$Found.when(com.aetherianartificer.switchboard.api.v1.Condition) : com.aetherianartificer.switchboard.api.v1.Element$Found
 method com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown.test(com.aetherianartificer.switchboard.api.v1.SettingView, java.lang.String) : boolean [abstract]
 method com.aetherianartificer.switchboard.api.v1.Element$Gallery.card() : com.aetherianartificer.switchboard.api.v1.Painter$Card
 method com.aetherianartificer.switchboard.api.v1.Element$Gallery.columns() : int
@@ -168,6 +176,7 @@ method com.aetherianartificer.switchboard.api.v1.Element.cycle(com.aetherianarti
 method com.aetherianartificer.switchboard.api.v1.Element.dial(java.lang.String, java.lang.String, java.lang.String, com.aetherianartificer.switchboard.api.v1.Element$Level[]) : com.aetherianartificer.switchboard.api.v1.Element$Dial [static]
 method com.aetherianartificer.switchboard.api.v1.Element.dropdown(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>) : com.aetherianartificer.switchboard.api.v1.Element$Dropdown [static]
 method com.aetherianartificer.switchboard.api.v1.Element.field(com.aetherianartificer.switchboard.api.v1.SettingKey<?>) : com.aetherianartificer.switchboard.api.v1.Element$Field [static]
+method com.aetherianartificer.switchboard.api.v1.Element.found(java.lang.String, com.aetherianartificer.switchboard.api.v1.Found) : com.aetherianartificer.switchboard.api.v1.Element$Found [static]
 method com.aetherianartificer.switchboard.api.v1.Element.gallery(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.String>) : com.aetherianartificer.switchboard.api.v1.Element$Gallery [static]
 method com.aetherianartificer.switchboard.api.v1.Element.level(java.lang.String, java.util.Map<com.aetherianartificer.switchboard.api.v1.SettingKey<?>, java.lang.Object>) : com.aetherianartificer.switchboard.api.v1.Element$Level [static]
 method com.aetherianartificer.switchboard.api.v1.Element.link(java.lang.String, java.lang.String) : com.aetherianartificer.switchboard.api.v1.Element$Link [static]
@@ -178,6 +187,7 @@ method com.aetherianartificer.switchboard.api.v1.Element.slider(com.aetherianart
 method com.aetherianartificer.switchboard.api.v1.Element.text(java.lang.String) : com.aetherianartificer.switchboard.api.v1.Element$Text [static]
 method com.aetherianartificer.switchboard.api.v1.Element.toggle(com.aetherianartificer.switchboard.api.v1.SettingKey<java.lang.Boolean>) : com.aetherianartificer.switchboard.api.v1.Element$Toggle [static]
 method com.aetherianartificer.switchboard.api.v1.Element.visible() : com.aetherianartificer.switchboard.api.v1.Condition [abstract]
+method com.aetherianartificer.switchboard.api.v1.Found.settings() : java.util.List<com.aetherianartificer.switchboard.api.v1.SettingKey<?>> [abstract]
 method com.aetherianartificer.switchboard.api.v1.Page.elements() : java.util.List<com.aetherianartificer.switchboard.api.v1.Element>
 method com.aetherianartificer.switchboard.api.v1.Page.equals(java.lang.Object) : boolean
 method com.aetherianartificer.switchboard.api.v1.Page.hashCode() : int
@@ -209,6 +219,8 @@ method com.aetherianartificer.switchboard.api.v1.SettingKey.id() : java.lang.Str
 method com.aetherianartificer.switchboard.api.v1.SettingKey.isPlayer() : boolean
 method com.aetherianartificer.switchboard.api.v1.SettingKey.isShared() : boolean
 method com.aetherianartificer.switchboard.api.v1.SettingKey.labelKey() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingKey.name() : java.lang.String
+method com.aetherianartificer.switchboard.api.v1.SettingKey.named(java.lang.String, java.lang.String) : com.aetherianartificer.switchboard.api.v1.SettingKey<T>
 method com.aetherianartificer.switchboard.api.v1.SettingKey.namespace() : java.lang.String
 method com.aetherianartificer.switchboard.api.v1.SettingKey.of(java.lang.String, com.aetherianartificer.switchboard.api.v1.SettingType<T>, T) : com.aetherianartificer.switchboard.api.v1.SettingKey<T> [static]
 method com.aetherianartificer.switchboard.api.v1.SettingKey.path() : java.lang.String
@@ -343,6 +355,7 @@ type interface com.aetherianartificer.switchboard.api.v1.Choices
 type interface com.aetherianartificer.switchboard.api.v1.Condition
 type interface com.aetherianartificer.switchboard.api.v1.Element
 type interface com.aetherianartificer.switchboard.api.v1.Element$Gallery$Shown
+type interface com.aetherianartificer.switchboard.api.v1.Found
 type interface com.aetherianartificer.switchboard.api.v1.Painter
 type interface com.aetherianartificer.switchboard.api.v1.Painter$Card
 type interface com.aetherianartificer.switchboard.api.v1.SettingType
@@ -355,6 +368,7 @@ type record com.aetherianartificer.switchboard.api.v1.Element$Cycle implements c
 type record com.aetherianartificer.switchboard.api.v1.Element$Dial implements com.aetherianartificer.switchboard.api.v1.Element
 type record com.aetherianartificer.switchboard.api.v1.Element$Dropdown implements com.aetherianartificer.switchboard.api.v1.Element
 type record com.aetherianartificer.switchboard.api.v1.Element$Field implements com.aetherianartificer.switchboard.api.v1.Element
+type record com.aetherianartificer.switchboard.api.v1.Element$Found implements com.aetherianartificer.switchboard.api.v1.Element
 type record com.aetherianartificer.switchboard.api.v1.Element$Gallery implements com.aetherianartificer.switchboard.api.v1.Element
 type record com.aetherianartificer.switchboard.api.v1.Element$Level
 type record com.aetherianartificer.switchboard.api.v1.Element$Link implements com.aetherianartificer.switchboard.api.v1.Element

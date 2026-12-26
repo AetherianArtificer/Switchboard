@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.aetherianartificer.switchboard.api.v1.SettingKey;
+import com.aetherianartificer.switchboard.api.v1.SettingType;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -33,10 +35,16 @@ public final class Wire {
      */
     public record Open(boolean firstRun, Map<String, JsonElement> world, Map<String, JsonElement> pack, Set<String> locked,
                        List<String> order, List<String> only, String openAt,
-                       Map<String, List<com.aetherianartificer.switchboard.api.v1.Choices.Option>> choices) {
+                       Map<String, List<com.aetherianartificer.switchboard.api.v1.Choices.Option>> choices, Expand.Found found) {
+        public Open(boolean firstRun, Map<String, JsonElement> world, Map<String, JsonElement> pack, Set<String> locked,
+                    List<String> order, List<String> only, String openAt,
+                    Map<String, List<com.aetherianartificer.switchboard.api.v1.Choices.Option>> choices) {
+            this(firstRun, world, pack, locked, order, only, openAt, choices, Expand.Found.NONE);
+        }
+
         public Open(boolean firstRun, Map<String, JsonElement> world, Map<String, JsonElement> pack, Set<String> locked,
                     List<String> order, List<String> only, String openAt) {
-            this(firstRun, world, pack, locked, order, only, openAt, Map.of());
+            this(firstRun, world, pack, locked, order, only, openAt, Map.of(), Expand.Found.NONE);
         }
     }
 
@@ -68,13 +76,116 @@ public final class Wire {
             });
             o.add("choices", choices);
         }
+        if (!open.found().byStage().isEmpty()) o.add("found", found(open.found()));
         return o.toString();
+    }
+
+    /** Settings found at run time: stage, then spot, then each setting's id, type, base value and name. */
+    static JsonObject found(Expand.Found found) {
+        JsonObject stages = new JsonObject();
+        found.byStage().forEach((stage, spots) -> {
+            JsonObject byId = new JsonObject();
+            spots.forEach((spot, keys) -> {
+                JsonArray list = new JsonArray();
+                for (SettingKey<?> key : keys) {
+                    JsonObject type = type(key.type());
+                    if (type == null) continue;
+                    JsonObject one = new JsonObject();
+                    one.addProperty("id", key.id());
+                    one.add("type", type);
+                    one.add("default", base(key));
+                    if (key.name() != null) one.addProperty("name", key.name());
+                    one.addProperty("label", key.labelKey());
+                    list.add(one);
+                }
+                byId.add(spot, list);
+            });
+            stages.add(stage, byId);
+        });
+        return stages;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> JsonElement base(SettingKey<T> key) {
+        T value = key.fallback();
+        return value == null ? com.google.gson.JsonNull.INSTANCE : key.type().toJson(value);
+    }
+
+    private static JsonObject type(SettingType<?> type) {
+        JsonObject t = new JsonObject();
+        if (type instanceof SettingType.Bool) t.addProperty("is", "bool");
+        else if (type instanceof SettingType.IntRange r) {
+            t.addProperty("is", "int");
+            t.addProperty("min", r.min());
+            t.addProperty("max", r.max());
+        } else if (type instanceof SettingType.DecimalRange r) {
+            t.addProperty("is", "decimal");
+            t.addProperty("min", r.min());
+            t.addProperty("max", r.max());
+        } else if (type instanceof SettingType.Choice c) {
+            t.addProperty("is", "choice");
+            t.add("options", array(c.options()));
+        } else if (type instanceof SettingType.Text x) {
+            t.addProperty("is", "text");
+            t.addProperty("max", x.maxLength());
+        } else return null;
+        return t;
+    }
+
+    static Expand.Found found(JsonObject o) {
+        JsonElement e = o.get("found");
+        if (e == null || !e.isJsonObject()) return Expand.Found.NONE;
+        Map<String, Map<String, List<SettingKey<?>>>> out = new LinkedHashMap<>();
+        for (var stage : e.getAsJsonObject().entrySet()) {
+            if (!stage.getValue().isJsonObject()) continue;
+            Map<String, List<SettingKey<?>>> spots = new LinkedHashMap<>();
+            for (var spot : stage.getValue().getAsJsonObject().entrySet()) {
+                if (!spot.getValue().isJsonArray()) continue;
+                List<SettingKey<?>> keys = new ArrayList<>();
+                for (JsonElement x : spot.getValue().getAsJsonArray()) {
+                    if (!x.isJsonObject()) continue;
+                    try {
+                        SettingKey<?> key = key(x.getAsJsonObject());
+                        if (key != null) keys.add(key);
+                    } catch (RuntimeException ignored) {
+                        // A setting this side can't read is left out.
+                    }
+                }
+                spots.put(spot.getKey(), List.copyOf(keys));
+            }
+            out.put(stage.getKey(), spots);
+        }
+        return new Expand.Found(out);
+    }
+
+    private static SettingKey<?> key(JsonObject one) {
+        String id = string(one, "id");
+        JsonElement t = one.get("type");
+        if (id == null || t == null || !t.isJsonObject()) return null;
+        JsonObject type = t.getAsJsonObject();
+        String is = string(type, "is");
+        if (is == null) return null;
+        SettingType<?> st = switch (is) {
+            case "bool" -> SettingType.bool();
+            case "int" -> SettingType.integer(type.get("min").getAsInt(), type.get("max").getAsInt());
+            case "decimal" -> SettingType.decimal(type.get("min").getAsDouble(), type.get("max").getAsDouble());
+            case "choice" -> SettingType.choice(list(type, "options").toArray(String[]::new));
+            case "text" -> SettingType.text(type.get("max").getAsInt());
+            default -> null;
+        };
+        return st == null ? null : typed(id, st, one.get("default")).named(string(one, "label"), string(one, "name"));
+    }
+
+    private static <T> SettingKey<T> typed(String id, SettingType<T> type, JsonElement base) {
+        T value = type.parse(base);
+        if (value == null) throw new IllegalArgumentException("no base value for " + id);
+        return SettingKey.of(id, type, value);
     }
 
     public static Open decodeOpen(String text) {
         JsonObject o = parse(text);
         return new Open(bool(o, "firstRun"), map(o, "world"), map(o, "pack"), new LinkedHashSet<>(list(o, "locked")),
-                list(o, "order"), o.has("only") ? list(o, "only") : null, string(o, "openAt"), choices(o));
+                list(o, "order"), o.has("only") ? list(o, "only") : null, string(o, "openAt"), choices(o), found(o));
     }
 
     private static Map<String, List<com.aetherianartificer.switchboard.api.v1.Choices.Option>> choices(JsonObject o) {

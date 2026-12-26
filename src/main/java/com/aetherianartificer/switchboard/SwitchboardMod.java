@@ -51,6 +51,10 @@ public final class SwitchboardMod {
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) SwitchboardServer.onLogin(player);
         });
+        // After /reload (no player): settings found from datapacks may have changed.
+        bus.addListener((net.neoforged.neoforge.event.OnDatapackSyncEvent e) -> {
+            if (e.getPlayer() == null) SwitchboardServer.datapacksReloaded(e.getPlayerList().getServer());
+        });
     }
     //?} else {
     /*public SwitchboardMod() {
@@ -65,6 +69,9 @@ public final class SwitchboardMod {
         bus.addListener((ServerStoppingEvent e) -> SwitchboardServer.onServerStopping());
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer player) SwitchboardServer.onLogin(player);
+        });
+        bus.addListener((net.minecraftforge.event.OnDatapackSyncEvent e) -> {
+            if (e.getPlayer() == null) SwitchboardServer.datapacksReloaded(e.getPlayerList().getServer());
         });
     }
     *///?}

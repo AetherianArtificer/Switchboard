@@ -3,6 +3,7 @@ package com.aetherianartificer.switchboard.server;
 import com.aetherianartificer.switchboard.api.v1.Stage;
 import com.aetherianartificer.switchboard.api.v1.Switchboard;
 import com.aetherianartificer.switchboard.api.v1.WorldSetup;
+import com.aetherianartificer.switchboard.core.Expand;
 import com.aetherianartificer.switchboard.core.Flow;
 import com.aetherianartificer.switchboard.core.Hooks;
 import com.aetherianartificer.switchboard.core.Layers;
@@ -46,7 +47,11 @@ public final class SwitchboardServer {
     public enum Result { OK, UNKNOWN, INVALID, LOCKED }
 
     /** The order, settings and modpack file in effect while a world runs. */
-    public record Snapshot(List<Stage> order, SettingRegistry registry, PackFile.Pack pack) {
+    public record Snapshot(List<Stage> order, SettingRegistry registry, PackFile.Pack pack, Expand.Found found) {
+        public Snapshot(List<Stage> order, SettingRegistry registry, PackFile.Pack pack) {
+            this(order, registry, pack, Expand.Found.NONE);
+        }
+
         /** The stages the wizard shows: every stage but those the modpack hides. Hidden ones still apply their settings. */
         public List<Stage> visible() {
             return order.stream().filter(s -> !pack.hidden().contains(s.id())).toList();
@@ -102,18 +107,21 @@ public final class SwitchboardServer {
         ValueStore.clear();
     }
 
-    /** Re-reads the modpack file and rebuilds the order and settings. */
+    /** Re-reads the modpack file, asks stages for the settings they find now, and rebuilds the order and settings. */
     private static void build() {
         PackFile.Parsed parsed = PackFile.parse(readPack());
         parsed.warnings().forEach(Log::warn);
+        // Settings found at run time (from datapacks, say) become ordinary rows of their stage.
+        List<Stage> registered = Registrations.freeze();
+        Expand.Found found = Expand.find(registered);
         // Hidden stages stay in the order and the registry, so their settings (and the pack's values for them) apply.
-        StageOrder.Result order = StageOrder.sort(Registrations.freeze(), parsed.pack().ranks(), java.util.Set.of());
+        StageOrder.Result order = StageOrder.sort(Expand.all(registered, found), parsed.pack().ranks(), java.util.Set.of());
         order.warnings().forEach(Log::warn);
         SettingRegistry.Result registry = SettingRegistry.build(order.order());
         registry.warnings().forEach(Log::warn);
         PackFile.Parsed pack = parsed.pack().validated(registry.registry());
         pack.warnings().forEach(Log::warn);
-        snapshot = new Snapshot(order.order(), registry.registry(), pack.pack());
+        snapshot = new Snapshot(order.order(), registry.registry(), pack.pack(), found);
     }
 
     public static Path configDir() {
@@ -226,7 +234,7 @@ public final class SwitchboardServer {
             }
         }
         Wire.Open open = new Wire.Open(firstRun, data.values(), s.pack().values(), s.pack().locked(), order,
-                firstRun ? pending(player.server) : null, openAt, choices);
+                firstRun ? pending(player.server) : null, openAt, choices, s.found());
         SwitchboardNet.send(player, new OpenS2C(Wire.encode(open)));
     }
 
@@ -281,6 +289,13 @@ public final class SwitchboardServer {
 
     /** Re-reads the modpack file without restarting the world. The set of stages stays as it is. */
     public static void reload(MinecraftServer server) {
+        build();
+        refresh(server);
+    }
+
+    /** Datapacks reloaded: settings found from them may have come or gone. Values set for ones gone are kept. */
+    public static void datapacksReloaded(MinecraftServer server) {
+        if (running != server) return;
         build();
         refresh(server);
     }
